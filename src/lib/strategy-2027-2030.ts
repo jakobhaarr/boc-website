@@ -44,15 +44,15 @@ export const STRATEGY = {
   path: "/strategi/2027-2030",
   club: "Bærum og Omegn Cykleklubb",
   title: "Virksomhetsidé og strategi 2027–2030",
-  draft: "Utkast etter strategimøtet 19. november 2026, oppdatert med innspill 20. november",
+  draft: "Utkast etter strategimøtet 19. november 2026, oppdatert med innspill 20. og 22. november",
   motto: "«Det er gøy å sykle – det er ekstra gøy å sykle sammen!»",
   /**
    * The version people approve («Godkjenn dokumentet slik det er», lib/strategy-comments.ts). Change it when the content
    * changes in substance (a point added, moved or reworded so it means something else), not for a typo: approvals of an
    * earlier version are then shown as such, and everyone is asked to approve again. `versionLabel` says which text it was.
    */
-  version: "utkast-2026-11-20",
-  versionLabel: "utkastet med innspill fra 20. november 2026",
+  version: "utkast-2026-11-28",
+  versionLabel: "utkastet med innspill fra 20. og 22. november 2026",
   /** False closes the page for new comments and approvals (reading stays open). */
   open: true,
   /** Those who may sign a comment: the participants of the strategy meeting, spelt as they want it. */
@@ -94,7 +94,7 @@ export const GOALS: StrategyGoal[] = [
       },
       {
         id: "trening-faglig-oppfolging",
-        text: "Gi gruppeledere faglig oppfølging. Utdanne trenere og hjelpetrenere blant medlemmene, utvikle ungdomstrenere og knytte til klubben profesjonell trenerkompetanse ved behov.",
+        text: "Gi gruppeledere faglig oppfølging. Utdanne trenere og hjelpetrenere blant medlemmene, utvikle ungdomstrenere og knytte profesjonell trenerkompetanse til klubben ved behov.",
       },
       { id: "trening-konkurransegruppe", text: "Ha en konkurransegruppe for ryttere som ønsker å satse." },
       {
@@ -116,7 +116,10 @@ export const GOALS: StrategyGoal[] = [
       },
     ],
     measures: [
-      { id: "rekruttering-barn-og-unge", text: "Rekruttere barn og unge under 19 år, blant annet gjennom skolene." },
+      {
+        id: "rekruttering-barn-og-unge",
+        text: "Rekruttere barn og unge under 19 år, blant annet gjennom skolene og målrettet markedsføring på Google og i sosiale medier som Facebook.",
+      },
       { id: "rekruttering-10-19-ar", text: "Styrke treningstilbudet for medlemmer mellom 10 og 19 år." },
       {
         id: "rekruttering-ambisjonsnivaer",
@@ -133,7 +136,7 @@ export const GOALS: StrategyGoal[] = [
     title: "Bærum Sykkelpark og klubbhuset",
     subgoals: [
       { id: "sykkelpark-arena", text: "Bærum Sykkelpark skal være en attraktiv sykkelarena for medlemmer i alle aldre og et trygt sted å trene for barn og unge." },
-      { id: "sykkelpark-naermiljo", text: "Sykkelparken skal også komme nærmiljøet til gode." },
+      { id: "sykkelpark-naermiljo", text: "Sykkelparken skal komme nærmiljøet til gode." },
       { id: "klubbhuset-samlingspunkt", text: "Klubbhuset skal være et samlingspunkt for medlemmene og sykkelmiljøet i Bærum." },
     ],
     measures: [
@@ -203,7 +206,10 @@ export const GOALS: StrategyGoal[] = [
   },
 ];
 
-export const QUESTIONS_INTRO = "Disse spørsmålene sto åpne etter strategimøtet. Legg gjerne inn erfaringer og forslag under det aktuelle punktet.";
+export const QUESTIONS_HEADING = "Åpne spørsmål til styret";
+
+export const QUESTIONS_INTRO =
+  "Disse spørsmålene sto åpne etter strategimøtet. De er ikke en del av arbeidsgruppens innspill til strategien, men tas med videre til styret, som avklarer dem senere. Innspill fra arbeidsgruppen står under spørsmålet.";
 
 export const QUESTIONS: StrategyQuestion[] = [
   {
@@ -212,6 +218,7 @@ export const QUESTIONS: StrategyQuestion[] = [
     goal: "rekruttering-og-medlemsutvikling",
     body: [
       "Hvordan er medlemmene fordelt på kjønn og alder i dag? Skal vi måle alle registrerte medlemmer eller dem som faktisk deltar i aktivitetene? Før klubben setter konkrete vekstmål, trenger vi et utgangspunkt og en avklaring av om vi skal følge antall, andel eller begge deler.",
+      "Innspill fra Eivind Lundstrøm: Samle inn oppmøte fra alle treninger, med navn og kjønn. Da får klubben et datagrunnlag som kan følges løpende eller ved faste sjekkpunkter, og som viser utviklingen i oppmøte, alder og kjønn. Klubben bør måle alle medlemmene, slik at også de passive kommer med. Det må gjøres uten problemer med personvernreglene (GDPR), for eksempel med en egen modul i Spond eller et uoffisielt verktøy for Spond.",
     ],
   },
   {
@@ -250,7 +257,7 @@ export const QUESTIONS: StrategyQuestion[] = [
     goal: "rammevilkar-for-sykling",
     body: [
       "Forslaget er å utveksle erfaringer med andre sykkelklubber om organisering, administrasjon, trening og aktivitet. ACK og Rye ble nevnt som mulige samarbeidspartnere. Ønsker klubben å ta dette inn som et tiltak under mål 6?",
-      "Tiltaket er lagt inn under mål 6 i utkastet 20. november. Skriv her hvis du mener det bør tas ut eller formuleres annerledes.",
+      "Tiltaket er lagt inn under mål 6 i utkastet 20. november.",
     ],
   },
 ];
