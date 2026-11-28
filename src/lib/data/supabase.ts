@@ -112,6 +112,31 @@ export async function uploadPortrait(bytes: Uint8Array, contentType: string, nam
 }
 
 /**
+ * A one-time address the browser can send a file to, straight into the same bucket (used for films, which are too big
+ * to pass through the server). The path is chosen by the server. Returns the upload address and the file's public one.
+ */
+export async function signUpload(path: string): Promise<{ uploadUrl: string; publicUrl: string }> {
+  const sign = () => fetch(`${url}/storage/v1/object/upload/sign/${BUCKET}/${path}`, { method: "POST", headers: headers(), body: "{}" });
+  let res = await sign();
+  if (!res.ok && /bucket not found/i.test(await res.clone().text())) {
+    const made = await fetch(`${url}/storage/v1/bucket`, { method: "POST", headers: headers(), body: JSON.stringify({ id: BUCKET, name: BUCKET, public: true }) });
+    if (!made.ok && made.status !== 409) throw new Error(`Supabase: kunne ikke opprette lagring (${made.status})`);
+    res = await sign();
+  }
+  if (!res.ok) throw new Error(`Supabase: kunne ikke gjøre klar opplastingen (${res.status})`);
+  const { url: signed } = (await res.json()) as { url: string };
+  return { uploadUrl: `${url}/storage/v1${signed}`, publicUrl: `${url}/storage/v1/object/public/${BUCKET}/${path}` };
+}
+
+/** The size and type of a file in the bucket, by its path, or null when it is not there. */
+export async function uploadedFile(path: string): Promise<{ bytes: number; contentType: string; publicUrl: string } | null> {
+  const publicUrl = `${url}/storage/v1/object/public/${BUCKET}/${path}`;
+  const res = await fetch(publicUrl, { method: "HEAD", cache: "no-store" }).catch(() => undefined);
+  if (!res?.ok) return null;
+  return { bytes: Number(res.headers.get("content-length") ?? 0), contentType: (res.headers.get("content-type") ?? "").split(";")[0].trim(), publicUrl };
+}
+
+/**
  * Deletes a file this site uploaded, given the public address `uploadPortrait`
  * returned. Anything else (a data address, another host) is left alone. Used
  * when a picture is replaced or removed, so the old file does not stay in a

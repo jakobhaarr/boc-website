@@ -7,7 +7,8 @@ import { ADMIN_COOKIE, isAdminToken } from "@/lib/admin-auth";
 import { allowedStyle, articleHref, articlePhotoIds, articleSlug, fullName, membershipTitle, slugify, studioProblem } from "@/lib/content";
 import { nowLocal, todayISO } from "@/lib/dates";
 import { getDb, mutate, resetDb } from "@/lib/data/store";
-import { persistent, removeUpload, uploadPortrait } from "@/lib/data/supabase";
+import { persistent, removeUpload, signUpload, uploadedFile, uploadPortrait } from "@/lib/data/supabase";
+import { isVideoPathFor, isVideoType, referencedVideos, unreferencedVideos, videoPath, videoProblem } from "@/lib/article-video";
 import { validateMembershipEdit, type MembershipEdit } from "@/lib/membership-edit";
 import { inLibrary, libraryPhotos, type LibraryPhoto } from "@/lib/photo-library";
 import { createOrg, type Org } from "@/lib/org";
@@ -52,6 +53,7 @@ import { ROLE_LABEL } from "@/lib/permissions";
 import type {
   AccessPreset,
   Article,
+  ArticleVideo,
   ClubTask,
   AuditEntry,
   Block,
@@ -1458,7 +1460,13 @@ export async function anonymise(personId: string, confirmation: string): Promise
   }
   if (person.privacy.status === "anonymised") return { ok: false, error: "Personen er allerede anonymisert." };
 
-  const report = await mutate(clubId, (d) => anonymisePerson(d, org, personId, user.id, now));
+  const { report, gone } = await mutate(clubId, (d) => {
+    const before = referencedVideos(d);
+    const report = anonymisePerson(d, org, personId, user.id, now);
+    return { report, gone: unreferencedVideos(before, referencedVideos(d)) };
+  });
+  // A film the person was in is deleted for good: it was public, and cannot be redacted.
+  await Promise.all(gone.map(removeUpload));
   refreshAll();
   return {
     ok: true,
@@ -1695,7 +1703,13 @@ export async function deleteArticle(articleId: string): Promise<DeleteResult> {
   const block = articleDeletionBlock(db, article);
   if (block) return { ok: false, error: block };
   const title = plain(article.title.map((i) => (i.type === "mention" ? text(i.neutral) : i)));
-  await mutate(clubId, (d) => trashArticle(d, articleId, user.id, now, `Slettet «${title}»`));
+  // The article's film stays while its copy is in the trash; copies that run out now take their films with them.
+  const gone = await mutate(clubId, (d) => {
+    const before = referencedVideos(d);
+    trashArticle(d, articleId, user.id, now, `Slettet «${title}»`);
+    return unreferencedVideos(before, referencedVideos(d));
+  });
+  await Promise.all(gone.map(removeUpload));
   refreshAll();
   return { ok: true };
 }
@@ -1728,7 +1742,12 @@ export async function deleteGroupAction(nodeId: string, confirmation: string): P
   const impact = groupImpact(db, org, nodeId);
   if (impact.blockers.length) return { ok: false, error: impact.blockers[0] };
   try {
-    await mutate(clubId, (d) => deleteGroup(d, createOrg(d.nodes), nodeId, user.id, now, `Slettet gruppen ${node.name}`));
+    const gone = await mutate(clubId, (d) => {
+      const before = referencedVideos(d);
+      deleteGroup(d, createOrg(d.nodes), nodeId, user.id, now, `Slettet gruppen ${node.name}`);
+      return unreferencedVideos(before, referencedVideos(d));
+    });
+    await Promise.all(gone.map(removeUpload));
   } catch (error) {
     return { ok: false, error: error instanceof Error ? error.message : "Kunne ikke slette gruppen." };
   }
@@ -2413,6 +2432,133 @@ export async function addArticleBodyPhoto(formData: FormData): Promise<{ ok: tru
   await mutate(clubId, (d) => void d.photos.push(made.photo));
   refreshAll();
   return { ok: true, photoId: made.photo.id, src: made.photo.src, alt: made.photo.alt };
+}
+
+/* ─── A film on an article (lib/article-video.ts) ────────────────────────── */
+
+/** Without Supabase (development, previews) a film goes with the request and is kept in memory, within the request limit. */
+const INLINE_VIDEO_BYTES = 10_000_000;
+
+export type VideoStart = { ok: true; mode: "direct"; uploadUrl: string; path: string } | { ok: true; mode: "inline" } | { ok: false; error: string };
+
+/**
+ * First step of a film upload: checks that the user may edit the article and that the film is of a kind and size the
+ * site takes, and hands back a one-time address in the club's storage to send it to, straight from the browser.
+ */
+export async function startArticleVideoUpload(articleId: string, contentType: string, bytes: number): Promise<VideoStart> {
+  const { clubId, db, org, user } = await context();
+  const article = db.articles.find((a) => a.id === articleId);
+  if (!article || !canEditArticle(user, org, article)) return { ok: false, error: "Du har ikke tilgang til å redigere dette innlegget." };
+  const problem = videoProblem(contentType, bytes);
+  if (problem || !isVideoType(contentType)) return { ok: false, error: problem ?? "Velg en video." };
+  if (!persistent()) {
+    if (bytes > INLINE_VIDEO_BYTES) return { ok: false, error: "Uten lagring (utvikling og testkopier) kan videoen være høyst 10 MB." };
+    return { ok: true, mode: "inline" };
+  }
+  const path = videoPath(clubId, Date.now().toString(36), crypto.randomUUID().slice(0, 8), contentType);
+  try {
+    const { uploadUrl } = await signUpload(path);
+    return { ok: true, mode: "direct", uploadUrl, path };
+  } catch (e) {
+    return { ok: false, error: e instanceof Error ? e.message : "Kunne ikke gjøre klar opplastingen." };
+  }
+}
+
+/**
+ * Second step: puts the uploaded film on the article, in the main picture's place, with who took it and who is in it
+ * (the same rules as for a photo: a recognisable member needs consent, or nobody can be recognised). The file must be
+ * where startArticleVideoUpload said, a film, and within the limit. A film it replaces is deleted.
+ */
+export async function setArticleVideo(formData: FormData): Promise<PhotoResult> {
+  const { clubId, db, org, user, now } = await context();
+  const article = db.articles.find((a) => a.id === String(formData.get("articleId") ?? ""));
+  if (!article || !canEditArticle(user, org, article)) return { ok: false, error: "Du har ikke tilgang til å redigere dette innlegget." };
+  let taggedIds: string[] = [];
+  try {
+    const parsed = JSON.parse(String(formData.get("tagged") ?? "[]"));
+    taggedIds = Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
+  } catch {
+    return { ok: false, error: "Kunne ikke lese hvem som er med i videoen." };
+  }
+  const tagged = taggedIds.map((id) => db.people.find((p) => p.id === id)).filter((p): p is Person => !!p);
+  const blocked = tagged.filter((p) => p.privacy.status !== "visible");
+  if (blocked.length) return { ok: false, error: `${blocked.map(fullName).join(", ")} kan ikke vises offentlig. Fjern merkingen eller bruk en annen video.` };
+  const unconsented = withoutPhotoConsent(tagged);
+  if (unconsented.length) return { ok: false, error: `${unconsented.join(", ")} har ikke gitt samtykke til bilder og video. Bruk en annen video.` };
+  const noPeople = formData.get("noPeople") === "true";
+  if (tagged.length === 0 && !noPeople) return { ok: false, error: "Si hvem som er med i videoen, eller velg at ingen kan kjennes igjen." };
+  if (tagged.length > 0 && noPeople) return { ok: false, error: "Du har både merket personer og valgt at ingen kan kjennes igjen." };
+  if (!noPeople && formData.get("consent") !== "true") return { ok: false, error: "Bekreft at alle som kan kjennes igjen har sagt ja til at videoen brukes." };
+  const credit = photographerFromForm(db, formData, user.id, now.slice(0, 10));
+  if (!credit.ok) return credit;
+  const width = Math.round(Number(formData.get("width")));
+  const height = Math.round(Number(formData.get("height")));
+  const size = width > 0 && height > 0 && width <= 8000 && height <= 8000 ? { width, height } : { width: 16, height: 9 };
+
+  let video: ArticleVideo;
+  const base = { ...size, photographer: credit.photographer, personIds: tagged.map((p) => p.id), noPeople: noPeople || undefined, uploadedByUserId: user.id, uploadedAt: now };
+  if (persistent()) {
+    const path = String(formData.get("path") ?? "");
+    if (!isVideoPathFor(clubId, path)) return { ok: false, error: "Fant ikke videoen. Prøv å laste den opp på nytt." };
+    const file = await uploadedFile(path);
+    if (!file) return { ok: false, error: "Fant ikke videoen i lagringen. Prøv å laste den opp på nytt." };
+    const problem = videoProblem(file.contentType, file.bytes);
+    if (problem || !isVideoType(file.contentType)) {
+      await removeUpload(file.publicUrl);
+      return { ok: false, error: problem ?? "Filen er ikke en video." };
+    }
+    video = { ...base, src: file.publicUrl, contentType: file.contentType, bytes: file.bytes };
+  } else {
+    const file = formData.get("file");
+    if (!(file instanceof File)) return { ok: false, error: "Videoen mangler." };
+    const problem = videoProblem(file.type, file.size) ?? (file.size > INLINE_VIDEO_BYTES ? "Uten lagring kan videoen være høyst 10 MB." : null);
+    if (problem || !isVideoType(file.type)) return { ok: false, error: problem ?? "Filen er ikke en video." };
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    video = { ...base, src: `data:${file.type};base64,${Buffer.from(bytes).toString("base64")}`, contentType: file.type, bytes: file.size };
+  }
+
+  const gone = await mutate(clubId, (d) => {
+    const before = referencedVideos(d);
+    const a = d.articles.find((x) => x.id === article.id)!;
+    const replaced = !!a.video;
+    a.video = video;
+    a.editedAt = now;
+    a.editedByUserId = user.id;
+    const neutralTitle = plain(a.title.map((i) => (i.type === "mention" ? text(i.neutral) : i)));
+    d.audit.unshift({
+      id: `audit-${Date.now().toString(36)}`,
+      at: now,
+      actorUserId: user.id,
+      action: "editArticle",
+      articleId: a.id,
+      summary: `${replaced ? "Byttet video på" : "La til video på"} «${neutralTitle}»`,
+    });
+    return unreferencedVideos(before, referencedVideos(d));
+  });
+  await Promise.all(gone.map(removeUpload));
+  refreshAll();
+  return { ok: true };
+}
+
+/** Takes the film off an article and deletes the file. */
+export async function removeArticleVideo(articleId: string): Promise<PhotoResult> {
+  const { clubId, db, org, user, now } = await context();
+  const article = db.articles.find((a) => a.id === articleId);
+  if (!article || !canEditArticle(user, org, article)) return { ok: false, error: "Du har ikke tilgang til å redigere dette innlegget." };
+  if (!article.video) return { ok: true };
+  const gone = await mutate(clubId, (d) => {
+    const before = referencedVideos(d);
+    const a = d.articles.find((x) => x.id === articleId)!;
+    delete a.video;
+    a.editedAt = now;
+    a.editedByUserId = user.id;
+    const neutralTitle = plain(a.title.map((i) => (i.type === "mention" ? text(i.neutral) : i)));
+    d.audit.unshift({ id: `audit-${Date.now().toString(36)}`, at: now, actorUserId: user.id, action: "editArticle", articleId, summary: `Tok bort videoen på «${neutralTitle}»` });
+    return unreferencedVideos(before, referencedVideos(d));
+  });
+  await Promise.all(gone.map(removeUpload));
+  refreshAll();
+  return { ok: true };
 }
 
 /**

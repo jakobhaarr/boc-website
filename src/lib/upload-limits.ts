@@ -6,3 +6,11 @@
  * their own limit.
  */
 export const MAX_UPLOAD_BYTES = 300_000;
+
+/**
+ * A film for an article (lib/article-video.ts): at most 25 MB, MP4 or a QuickTime film from an iPhone. Films are not
+ * squeezed in the browser; they go to storage as they are, straight from the browser (a signed upload), so the server's
+ * own limit on what a request may carry does not apply. The limit is a guard against mistakes, not against traffic.
+ */
+export const MAX_VIDEO_BYTES = 25_000_000;
+export const VIDEO_TYPES = ["video/mp4", "video/quicktime"] as const;

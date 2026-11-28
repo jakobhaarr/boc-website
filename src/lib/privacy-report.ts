@@ -71,6 +71,19 @@ export function buildPersonReport(db: Db, org: Org, person: Person, issuedBy: st
     hidden: !!p.withdrawn,
     note: p.withdrawn ? `Skjult: ${p.withdrawn.reason}` : undefined,
   }));
+  // Films on articles the person is marked in (lib/article-video.ts), in the same list: a film is a picture here too.
+  for (const a of db.articles.filter((x) => x.video?.personIds.includes(person.id))) {
+    const v = a.video!;
+    pictures.push({
+      id: `video-${a.id}`,
+      group: `Video i «${plain(a.title)}»`,
+      uploadedAt: v.uploadedAt.slice(0, 10),
+      uploadedBy: userById(db, v.uploadedByUserId)?.name,
+      photographer: v.photographer.name,
+      usedAt: a.status === "published" ? [`Nyheten «${plain(a.title)}»`] : [],
+      hidden: false,
+    });
+  }
   const taken = db.photos.filter(
     (p) =>
       p.photographer && ((p.photographer.kind === "member" && p.photographer.refId === person.id) || (p.photographer.kind === "user" && user && p.photographer.refId === user.id)),

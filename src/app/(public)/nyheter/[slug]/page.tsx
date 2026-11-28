@@ -2,7 +2,7 @@ import { ArrowRight, ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Photo } from "@/components/public/photo";
+import { Photo, srcFor } from "@/components/public/photo";
 import { Inlines } from "@/components/public/rich-text";
 import { StoryCard } from "@/components/public/story";
 import { StravaLink } from "@/components/public/strava-link";
@@ -16,7 +16,7 @@ import { isExternalUrl } from "@/lib/article-cta";
 import { formatDateFull, formatDayMonth, formatTime } from "@/lib/dates";
 import { loadSite } from "@/lib/data/queries";
 import { plain } from "@/lib/rich-text";
-import type { Photo as PhotoRecord } from "@/lib/types";
+import type { ArticleVideo, Photo as PhotoRecord } from "@/lib/types";
 import { rideWith, toActivityView, toStoryView } from "@/lib/views";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -69,9 +69,13 @@ function Figure({
   mediaClassName?: string;
   priority?: boolean;
 }) {
+  // Without a ratio the picture is shown whole, in its own shape. A tall one is kept no taller than most of the screen.
+  const whole = ratio === undefined && mdRatio === undefined;
   return (
     <figure className={className}>
-      <Photo photo={photo} ratio={ratio} mdRatio={mdRatio} sizes={sizes} priority={priority} className={mediaClassName} />
+      <div className={whole ? "mx-auto" : undefined} style={whole ? { maxWidth: `calc(80svh * ${photo.width / photo.height})` } : undefined}>
+        <Photo photo={photo} ratio={ratio} mdRatio={mdRatio} sizes={sizes} priority={priority} className={mediaClassName} />
+      </div>
       {(photo.caption || photo.credit || photo.redactions.length > 0) && (
         <figcaption className="mt-2.5 t-small text-ink-3">
           {photo.caption && (
@@ -83,6 +87,33 @@ function Figure({
           {photo.redactions.length > 0 && <span className="block">Bildet er redigert av personvernhensyn.</span>}
         </figcaption>
       )}
+    </figure>
+  );
+}
+
+/**
+ * An article's film (Article.video, lib/article-video.ts) in the main picture's place: started by the reader, with sound
+ * and the browser's own controls, in the film's own shape and no taller than most of the screen. The main picture is the
+ * poster only when it can be shown as it is (not withdrawn, not waiting for consent, nothing covered over, which a plain
+ * poster could not keep).
+ */
+function VideoFigure({ video, poster, className }: { video: ArticleVideo; poster?: PhotoRecord; className?: string }) {
+  const posterOk = poster && !poster.withdrawn && !poster.redactions.length && !poster.awaitingConsent?.length;
+  return (
+    <figure className={className}>
+      <div className="mx-auto" style={{ maxWidth: `calc(80svh * ${video.width / video.height})` }}>
+        <video
+          controls
+          playsInline
+          preload="metadata"
+          src={video.src}
+          poster={posterOk ? srcFor(poster.src, 1200) : undefined}
+          aria-label={posterOk ? poster.alt : "Video"}
+          className="block h-auto w-full rounded-lg bg-sunken md:rounded-xl"
+          style={{ aspectRatio: `${video.width} / ${video.height}` }}
+        />
+      </div>
+      <figcaption className="mt-2.5 t-small text-ink-3">Video: {video.photographer.name}</figcaption>
     </figure>
   );
 }
@@ -223,20 +254,27 @@ export default async function ArticlePage({ params }: Props) {
                 </div>
               </header>
 
-              {hero && !hero.withdrawn && (
+              {article.video ? (
                 <div className="page mt-8 lg:mt-10">
                   <div className="grid-page">
-                    <Figure
-                      photo={hero}
-                      priority
-                      ratio={3 / 2}
-                      mdRatio={article.memberStory ? 15 / 8 : undefined}
-                      sizes="(min-width: 1344px) 1060px, 100vw"
-                      className="col-span-4 md:col-span-8 lg:col-span-9 lg:col-start-4"
-                      mediaClassName="rounded-lg md:rounded-xl"
-                    />
+                    <VideoFigure video={article.video} poster={hero} className="col-span-4 md:col-span-8 lg:col-span-9 lg:col-start-4" />
                   </div>
                 </div>
+              ) : (
+                hero &&
+                !hero.withdrawn && (
+                  <div className="page mt-8 lg:mt-10">
+                    <div className="grid-page">
+                      <Figure
+                        photo={hero}
+                        priority
+                        sizes="(min-width: 1344px) 1060px, 100vw"
+                        className="col-span-4 md:col-span-8 lg:col-span-9 lg:col-start-4"
+                        mediaClassName="rounded-lg md:rounded-xl"
+                      />
+                    </div>
+                  </div>
+                )
               )}
             </>
           )}
@@ -311,14 +349,13 @@ export default async function ArticlePage({ params }: Props) {
                     const photos = (b.type === "photo" ? [b.photoId] : b.photoIds).map((id) => photoById(db, id)).filter((p): p is PhotoRecord => !!p && !p.withdrawn);
                     if (!photos.length) return null;
                     return (
-                      <div key={i} className="!my-10 grid grid-cols-2 gap-3 sm:gap-4">
+                      <div key={i} className="!my-10 grid grid-cols-2 items-start gap-3 sm:gap-4">
                         {photos.map((p, j) => {
                           const wide = j === 0 || (photos.length % 2 === 0 && j === photos.length - 1);
                           return (
                             <Figure
                               key={p.id}
                               photo={p}
-                              ratio={wide ? 3 / 2 : 4 / 5}
                               sizes={wide ? "(min-width: 1024px) 740px, 100vw" : "(min-width: 1024px) 370px, 50vw"}
                               className={wide ? "col-span-2" : "col-span-1"}
                               mediaClassName="rounded-lg"

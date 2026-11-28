@@ -1004,7 +1004,7 @@ function PostPreview({
       {loose[0] && (
         <figure className="mt-4">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={thumb(loose[0].src, 900)} alt="" className="aspect-[3/2] w-full bg-sunken object-cover" />
+          <img src={thumb(loose[0].src, 900)} alt="" className="h-auto w-full bg-sunken" />
           {caption && <figcaption className="mt-2 t-small text-ink-3">{caption}</figcaption>}
         </figure>
       )}
@@ -1041,17 +1041,17 @@ function PostPreview({
             }
             const src = srcOf(item);
             // eslint-disable-next-line @next/next/no-img-element
-            return src ? <img key={item.id} src={src} alt="" className="aspect-[3/2] w-full bg-sunken object-cover" /> : null;
+            return src ? <img key={item.id} src={src} alt="" className="h-auto w-full bg-sunken" /> : null;
           })
         ) : (
           <p className="text-[16px] text-ink-3">Teksten vises her.</p>
         )}
       </div>
       {loose.length > 1 && (
-        <div className="mt-4 grid grid-cols-2 gap-2">
+        <div className="mt-4 grid grid-cols-2 items-start gap-2">
           {loose.slice(1).map((p) => (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={p.key} src={thumb(p.src, 500)} alt="" className="aspect-[4/3] w-full bg-sunken object-cover" />
+            <img key={p.key} src={thumb(p.src, 500)} alt="" className="h-auto w-full bg-sunken" />
           ))}
         </div>
       )}

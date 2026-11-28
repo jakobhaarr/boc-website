@@ -965,6 +965,8 @@ export interface Article {
   lead?: Inline[];
   blocks: Block[];
   heroPhotoId?: string;
+  /** A film shown at the top of the article in the main picture's place, with the main picture as its poster. */
+  video?: ArticleVideo;
   status: ContentStatus;
   authorUserId: string;
   /**
@@ -994,6 +996,26 @@ export interface Article {
   aboutPersonId?: string;
   /** Written for the prototype about an invented person; the page says so at the top. */
   example?: boolean;
+}
+
+/**
+ * A film uploaded for an article (lib/article-video.ts). The file lies in the club's Supabase storage, sent there straight
+ * from the browser. Who is in it is answered as for a photo: the members who can be recognised, each with consent, or
+ * that nobody can be. Anonymising one of them takes the film down and deletes the file, since a film cannot be redacted.
+ */
+export interface ArticleVideo {
+  src: string;
+  contentType: "video/mp4" | "video/quicktime";
+  bytes: number;
+  /** As the browser read them from the file, so the page keeps the film's own shape before it loads. */
+  width: number;
+  height: number;
+  photographer: Photographer;
+  /** Members who can be recognised in the film; each had photo consent when it was uploaded. Named so merging people follows it. */
+  personIds: string[];
+  noPeople?: boolean;
+  uploadedByUserId: string;
+  uploadedAt: LocalDateTime;
 }
 
 /* ─── Activities ────────────────────────────────────────────────────────── */
@@ -1209,6 +1231,8 @@ export interface AnonymisationReport {
   textLocations: { articleId: string; where: "title" | "lead" | "body" | "quote" | "caption" }[];
   activities: string[];
   articlesChanged: string[];
+  /** Articles whose film was taken down because the person is in it (a film cannot be redacted). */
+  videosRemoved: string[];
 }
 
 export interface AuditEntry {
