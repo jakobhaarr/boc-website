@@ -15,7 +15,8 @@ export const metadata: Metadata = {
  * once from the footer: the decks (components/deck), the brand guidelines and the
  * design system's reference, and the bylaws and annual meetings, which keep their
  * own pages (Om klubben) and are only linked here. BOC's own material, so other clubs
- * have no such page. A new deck or guide is one more entry here.
+ * have no such page. A new deck or guide is one more entry here. The two strategy decks (/presentasjon/strategimote and
+ * /presentasjon/strategi-2027-2030) are left out on purpose: they still work on their own links, but are not listed here.
  */
 interface Item {
   kind: string;
@@ -27,25 +28,6 @@ interface Item {
 }
 
 const ITEMS: Item[] = [
-  {
-    kind: "Presentasjon",
-    title: "Innspill til strategien 2027–2030",
-    text: "Fem lysbilder om rekruttering av unge voksne: et sykkelmiljø i tillegg til treningsgruppene, åpne arrangementer som Bulltempoen, et forslag til pilotbudsjett og små, målbare eksperimenter.",
-    links: [
-      { href: "/presentasjon/strategi-2027-2030", label: "Åpne presentasjonen" },
-      { href: "/pdf/boc-strategi-2027-2030.pdf", label: "Presentasjonen som PDF (0,6 MB)", pdf: true },
-    ],
-  },
-  {
-    kind: "Presentasjon",
-    title: "Innspill til strategimøtet",
-    text: "To lysbilder til strategimøtet 19. november 2026: Zwift som en del av helårstilbudet, og hva som gjør det lettere å bli med på første tur.",
-    links: [
-      { href: "/presentasjon/strategimote", label: "Åpne presentasjonen" },
-      { href: "/pdf/boc-strategimote-2026-11-19.pdf", label: "Presentasjonen som PDF (0,2 MB)", pdf: true },
-      { href: "/pdf/boc-strategimote-2026-11-19.pptx", label: "PowerPoint med talernotater (0,2 MB)", pdf: true },
-    ],
-  },
   {
     kind: "Presentasjon",
     title: "Gruppeleder på nettsiden",

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { ChevronDown, ListChecks, Target } from "lucide-react";
+import { ChevronDown, Download, ListChecks, Target } from "lucide-react";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Approval, ApprovalSummary, GoalPanel, GoalsToggle, StrategyDiscussion, Thread, ThreadCount } from "@/components/public/strategy-discussion";
@@ -12,6 +12,7 @@ import {
   goalOfPoint,
   IDEA,
   QUESTIONS,
+  QUESTIONS_HEADING,
   QUESTIONS_INTRO,
   STRATEGY,
   strategyPoints,
@@ -19,13 +20,15 @@ import {
   type StrategyGoal,
   type StrategyPoint,
 } from "@/lib/strategy-2027-2030";
+import { STRATEGY_DOWNLOADS } from "@/lib/strategy-document";
 import { listApprovals, listComments } from "@/lib/strategy-comments";
 
 /**
  * Working page for «Virksomhetsidé og strategi 2027–2030» (text in lib/strategy-2027-2030.ts, comments in
  * lib/strategy-comments.ts). Reached only by its link: it is in no menu, not in the site search (which is built from the
  * club's data, lib/search.ts) and the site has no sitemap or feed. Not indexed. Anyone with the link reads, comments and
- * approves the document as it is (STRATEGY.version). The six goals are folded by default (GoalPanel).
+ * approves the document as it is (STRATEGY.version). The six goals are folded by default (GoalPanel). The text alone, without
+ * comments, downloads as PDF and Word (lib/strategy-document.ts, STRATEGY_DOWNLOADS).
  */
 export const metadata: Metadata = {
   title: "Strategi 2027–2030 (utkast)",
@@ -81,6 +84,16 @@ export default async function StrategyPage() {
             <div className="mt-2">
               <ApprovalSummary />
             </div>
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:gap-x-7">
+              <a href={STRATEGY_DOWNLOADS.pdf} download className="inline-flex items-center gap-1.5 t-small font-medium text-club hover:text-club-hover">
+                <Download aria-hidden className="size-3.5" />
+                Last ned som PDF
+              </a>
+              <a href={STRATEGY_DOWNLOADS.docx} download className="inline-flex items-center gap-1.5 t-small font-medium text-club hover:text-club-hover">
+                <Download aria-hidden className="size-3.5" />
+                Last ned som Word
+              </a>
+            </div>
           </div>
         </div>
       </Section>
@@ -134,7 +147,7 @@ export default async function StrategyPage() {
 
               <section id="apne-sporsmal" aria-labelledby="apne-sporsmal-tittel" className={`${ANCHOR} border-t border-guide pt-6`}>
                 <h2 id="apne-sporsmal-tittel" className="t-h2">
-                  Åpne spørsmål til videre behandling
+                  {QUESTIONS_HEADING}
                 </h2>
                 <p className="mt-4 max-w-[68ch] t-body text-ink-2">{QUESTIONS_INTRO}</p>
                 <ol className="mt-8 grid gap-6">
@@ -210,7 +223,7 @@ function Contents() {
           </a>
         </li>
       ))}
-      {item("#apne-sporsmal", "Åpne spørsmål", <ThreadCount ids={QUESTIONS.map((q) => q.id)} />)}
+      {item("#apne-sporsmal", QUESTIONS_HEADING, <ThreadCount ids={QUESTIONS.map((q) => q.id)} />)}
       {item(`#${GENERAL.id}`, GENERAL.heading, <ThreadCount pointId={GENERAL.id} />)}
       {item("#godkjenning", "Godkjenning")}
     </ol>
