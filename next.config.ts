@@ -34,6 +34,8 @@ const nextConfig: NextConfig = {
   // Photos from composer uploads are downscaled client-side, but a post can
   // carry several of them in one server action.
   experimental: { serverActions: { bodySizeLimit: "12mb" } },
+  // The strategy's PDF and Word downloads are built on the club's letter template (lib/strategy-document.ts), read from disk.
+  outputFileTracingIncludes: { "/strategi/2027-2030/*": ["./public/maler/BOC-brevmal.docx"] },
 };
 
 export default nextConfig;
