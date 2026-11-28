@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { crc32, strategyBlocks, strategyDocx, strategyPdf, textWidth, wrap } from "../strategy-document";
+import { crc32, letterLayout, loadLetterTemplate, strategyBlocks, strategyDocx, strategyPdf, textWidth, unzip, wrap } from "../strategy-document";
+
+const template = loadLetterTemplate();
 
 const latin1 = (b: Uint8Array) => Array.from(b, (c) => String.fromCharCode(c)).join("");
 
@@ -18,7 +20,7 @@ describe("strategy document", () => {
   });
 
   it("writes a PDF whose cross-reference table points at its objects", () => {
-    const pdf = latin1(strategyPdf());
+    const pdf = latin1(strategyPdf(template));
     expect(pdf.startsWith("%PDF-1.4")).toBe(true);
     const xref = Number(pdf.match(/startxref\n(\d+)/)![1]);
     expect(pdf.slice(xref, xref + 4)).toBe("xref");
@@ -32,12 +34,25 @@ describe("strategy document", () => {
     expect(pdf).toContain("(Virksomhetsidé)");
   });
 
-  it("writes a .docx ZIP with the document part", () => {
-    const docx = strategyDocx();
-    expect(latin1(docx.slice(0, 2))).toBe("PK");
-    const s = new TextDecoder().decode(docx);
-    expect(s).toContain("word/document.xml");
-    expect(s).toContain("Åpne spørsmål til styret");
+  it("builds the .docx on the letter template, keeping its header, footer and styles", () => {
+    const files = unzip(strategyDocx(template));
+    const original = unzip(template);
+    for (const part of ["word/header1.xml", "word/footer1.xml", "word/styles.xml", "word/media/image1.png", "word/media/image2.png"]) {
+      expect(files.get(part)).toEqual(original.get(part));
+    }
+    const doc = new TextDecoder().decode(files.get("word/document.xml"));
+    expect(doc).toContain("Åpne spørsmål til styret");
+    expect(doc).toContain('<w:pStyle w:val="Heading1"/>');
+    expect(doc).toContain('<w:headerReference w:type="default"');
+    expect(doc).not.toContain("[Mottakers navn]");
+  });
+
+  it("reads the PDF's page, pictures and footer from the template", () => {
+    const l = letterLayout(template);
+    expect(Math.round(l.pageW)).toBe(595);
+    expect(l.logo.width).toBeGreaterThan(0);
+    expect(l.footerLines[0]).toContain("Bærum og Omegn Cykleklubb");
+    expect(l.footerLines[0]).toContain("\t");
   });
 
   it("computes CRC-32 like zip does", () => {
