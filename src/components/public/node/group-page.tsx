@@ -132,7 +132,6 @@ export function GroupPage({ node, site }: { node: OrgNode; site: Site }) {
      the times, when to arrive and the Spond step. Without any first-training
      facts the section does not exist, and «Når og hvor» keeps its own place. */
   const meetUpInFirst = simple && firstTraining.length > 0;
-  const firstRows = meetUpInFirst ? firstTraining.filter((i) => !["tid", "arrive", "spondFirstTime"].includes(i.id)) : firstTraining;
   const quotes = groupQuotesFor(db, node, today);
   const stories = [...articlesInSubtree(db, org, node.id), ...articlesFromParents(db, org, node.id)]
     .sort(byPublishedDesc)
@@ -141,6 +140,13 @@ export function GroupPage({ node, site }: { node: OrgNode; site: Site }) {
   const venues = (node.venueIds ?? []).flatMap((id) => db.venues.filter((v) => v.id === id));
   const siblings = parent && parent.kind !== "sport" && parent.kind !== "club" ? org.children(parent.id).filter((c) => c.id !== node.id) : [];
   const spond = node.externalLinks?.find((l) => l.kind === "spond");
+  /* With «Når og hvor» in the section, its Spond note (SpondNote) is the Spond button there, so the rows keep
+     none of their own: no «Spond» row, and no button under «Påmelding». */
+  const firstRows = meetUpInFirst
+    ? firstTraining
+        .filter((i) => !["tid", "arrive", "spondFirstTime", ...(spond ? ["spond"] : [])].includes(i.id))
+        .map((i) => (spond && i.action ? { ...i, action: undefined } : i))
+    : firstTraining;
   // Where questions go: the group's Spond, whether it is listed as a link or is how people join.
   const spondAsk = spond ?? (node.joinGroup?.kind === "spond" ? { url: node.joinGroup.url, label: node.joinGroup.label } : undefined);
   const usefulLinks = node.externalLinks?.filter((l) => l.kind !== "spond") ?? [];
