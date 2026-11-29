@@ -4,7 +4,8 @@ import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { ClubYearView } from "@/components/public/club-year";
 import { GlossaryText } from "@/components/public/glossary";
-import { GroupBrowser } from "@/components/public/group-browser";
+import { GroupCard } from "@/components/public/group-carousel";
+import { groupCount } from "@/components/public/node/section-page";
 import { GroupFinder } from "@/components/public/group-finder";
 import { JerseyShowcase } from "@/components/public/jersey-showcase";
 import { Photo } from "@/components/public/photo";
@@ -16,13 +17,13 @@ import { FactStrip } from "@/components/public/node/hero";
 import { ButtonLink, HoverArrow } from "@/components/ui/button";
 import { Section } from "@/components/ui/guides";
 import { SectionHeader, TextLink } from "@/components/ui/primitives";
-import { contactsFor, DEFAULT_NEWS_KINDS, fullName, homepageArticles, membershipTitle, photoById, publishedArticles, testimonialsFor } from "@/lib/content";
+import { contactsFor, DEFAULT_NEWS_KINDS, fullName, heroPhotoFor, homepageArticles, membershipTitle, photoById, publishedArticles, testimonialsFor } from "@/lib/content";
 import { buildClubYear } from "@/lib/club-year";
 import { firstTrainingFact } from "@/lib/first-training";
 import { loadSite } from "@/lib/data/queries";
 import { buildExplorer, youthExplorer } from "@/lib/finder";
 import { cn } from "@/lib/cn";
-import { groupBrowserEntries } from "@/lib/nav";
+import { navSports } from "@/lib/nav";
 import { toStoryView } from "@/lib/views";
 
 const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -355,9 +356,29 @@ export default async function HomePage() {
               </Link>
             </p>
           </div>
-          <div className="mt-10 lg:mt-14">
-            <GroupBrowser entries={groupBrowserEntries(db, org, today)} label={singleSport ? "Grupper" : "Idretter"} />
-          </div>
+          {/* One large picture per discipline (per sport in a club with several), the
+              same entries as the «Grupper» menu (navSports): most visitors come for
+              their own discipline, so it is one tap from the front page to its page,
+              where all its groups stand in a grid with a filter by age. */}
+          <ul aria-label={singleSport ? "Disipliner" : "Idretter"} className="mt-10 grid gap-[var(--grid-gap)] sm:grid-cols-2 lg:mt-14 lg:grid-cols-3">
+            {navSports(db, org, singleSport).map((entry) => (
+              <li key={entry.id}>
+                <GroupCard
+                  item={{
+                    id: entry.id,
+                    name: entry.name,
+                    href: entry.href,
+                    eyebrow: [groupCount(org, entry.id, org.groups(entry.id).length), entry.ages].filter(Boolean).join(" · "),
+                    photo: heroPhotoFor(db, org, entry.id),
+                  }}
+                  ratio={2 / 1}
+                  mdRatio={4 / 3}
+                  sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+                  lagoonClass="aspect-[2/1] md:aspect-[4/3]"
+                />
+              </li>
+            ))}
+          </ul>
         </div>
       </Section>
 

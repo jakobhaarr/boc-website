@@ -4,6 +4,7 @@ import { GroupPage } from "@/components/public/node/group-page";
 import { SectionPage } from "@/components/public/node/section-page";
 import { SportPage } from "@/components/public/node/sport-page";
 import { loadSite } from "@/lib/data/queries";
+import { nameInContext } from "@/lib/group-names";
 
 type Props = { params: Promise<{ path: string[] }> };
 
@@ -14,7 +15,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!node) return {};
   const sport = org.sportOf(node.id);
   return {
-    title: sport && sport.id !== node.id ? `${node.name} · ${sport.name}` : node.name,
+    /* «J16 · Fotball» in a club with several sports; in a club with one, the discipline
+       instead of the sport, so a tab or a search result says «BMX · Gruppe 1», not «Gruppe 1 · Sykkel». */
+    title: org.sports().length === 1 ? nameInContext(org, node.id) : sport && sport.id !== node.id ? `${node.name} · ${sport.name}` : node.name,
     description: node.summary,
   };
 }

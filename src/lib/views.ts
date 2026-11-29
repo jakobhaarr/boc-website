@@ -4,6 +4,7 @@ import { formatTime, relativeTime, weekdayName } from "./dates";
 import { trailLabel, type Org } from "./org";
 import { plain } from "./rich-text";
 import type { Activity, ActivityKind, Article, ClockTime, Db, ExternalLink, ISODate, LocalDateTime, Photo } from "./types";
+import { nameInContext } from "./group-names";
 
 /**
  * Serializable view models shared by server-rendered pages and client
@@ -175,7 +176,14 @@ export function toStoryView(a: Article, db: Db, org: Org, now: LocalDateTime): S
   const node = org.get(a.nodeId);
   const sport = org.sportOf(a.nodeId);
   const photo = photoById(db, a.heroPhotoId);
-  const kicker = !node || node.kind === "club" ? "Klubben" : sport && sport.id !== node.id ? `${sport.name} · ${node.name}` : node.name;
+  /* «Fotball · J16» in a club with several sports. In a club with one sport the sport goes
+     without saying, and the discipline is what tells «Gruppe 1» apart: «BMX · Gruppe 1». */
+  const kicker =
+    !node || node.kind === "club"
+      ? "Klubben"
+      : org.sports().length === 1
+        ? sport?.id === node.id ? node.name : nameInContext(org, node.id)
+        : sport && sport.id !== node.id ? `${sport.name} · ${node.name}` : node.name;
   return {
     id: a.id,
     href: articleHref(a),
@@ -316,8 +324,7 @@ export function rideWith(db: Db, org: Org, personId: string, today: ISODate, fal
     const times = meetTimes(db, org, node.id, today);
     const season = seasonOf(db, org, node.id);
     // «BMX · Gruppe 3», as on the front page's quote cards.
-    const discipline = org.lineage(node.id).find((n) => n.kind === "discipline" && n.id !== node.id);
-    const name = discipline && !node.name.includes(discipline.name) ? `${discipline.name} · ${node.name}` : node.name;
+    const name = nameInContext(org, node.id);
     return [{ id: node.id, name, href: org.href(node.id), times, season }];
   });
 }
