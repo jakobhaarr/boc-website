@@ -180,8 +180,10 @@ export function anonymisePerson(db: Db, org: Org, personId: string, actorUserId:
     })),
     activities: presence.activities.map((a) => a.activity.id),
     articlesChanged: [],
+    videosRemoved: [],
   };
   const touchedPhotos = new Set<string>();
+  const touchedVideos = new Set<string>();
 
   // A credit with the person's name goes too: the picture is credited to the club instead.
   for (const photo of db.photos) {
@@ -210,11 +212,27 @@ export function anonymisePerson(db: Db, org: Org, personId: string, actorUserId:
     touchedPhotos.add(photo.id);
   }
 
+  /* A film the person is in cannot be redacted, so it is taken off the article (and off its copy in the trash); the
+     action deletes the file afterwards (lib/article-video.ts). A film they took is credited to the club instead. */
+  const videoCopies = [...db.articles, ...db.audit.flatMap((e) => (e.deletedArticle ? [e.deletedArticle.article] : []))];
+  for (const a of videoCopies) {
+    if (!a.video) continue;
+    if (a.video.personIds.includes(personId)) {
+      delete a.video;
+      if (db.articles.includes(a)) {
+        report.videosRemoved.push(a.id);
+        touchedVideos.add(a.id);
+      }
+    } else if (a.video.photographer.kind === "member" && a.video.photographer.refId === personId) {
+      a.video.photographer = { kind: "club", name: db.club.shortName };
+    }
+  }
+
   for (const a of db.articles) {
     const before = JSON.stringify([a.title, a.lead, a.blocks]);
     rewriteArticle(a, personId);
     const changed = JSON.stringify([a.title, a.lead, a.blocks]) !== before;
-    if (changed || articlePhotoIds(a).some((id) => touchedPhotos.has(id))) {
+    if (changed || touchedVideos.has(a.id) || articlePhotoIds(a).some((id) => touchedPhotos.has(id))) {
       a.privacyEditedAt = now;
       report.articlesChanged.push(a.id);
     }

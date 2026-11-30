@@ -75,6 +75,7 @@ export default async function EditArticlePage({ params }: { params: Promise<{ id
           publishedAt: article.status === "published" || article.status === "scheduled" ? (article.publishedAt ?? "").slice(0, 16) : "",
           scheduled: article.status === "scheduled",
           maxPublishedAt: nowLocal(),
+          video: article.video && { src: article.video.src, width: article.video.width, height: article.video.height, credit: article.video.photographer.name },
           hero: photoById(db, article.heroPhotoId) && { id: article.heroPhotoId!, src: photoById(db, article.heroPhotoId)!.src, alt: photoById(db, article.heroPhotoId)!.alt },
         }}
         authors={authors}

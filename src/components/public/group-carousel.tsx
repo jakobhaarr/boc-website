@@ -83,39 +83,63 @@ export function GroupCarousel({ items, label, className }: { items: CarouselItem
               items.length > 4 ? "lg:w-[calc((100%-3*var(--grid-gap))/3.5)]" : "lg:w-[calc((100%-3*var(--grid-gap))/4)]",
             )}
           >
-            <Link href={it.href} className="group relative block overflow-hidden rounded-lg bg-inverse">
-              {it.photo ? (
-                <Photo photo={it.photo} ratio={2 / 3} sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 80vw" className="hover-zoom" />
-              ) : (
-                <Lagoon deep className="aspect-[2/3]" />
-              )}
-              <div className="absolute inset-x-0 bottom-0 isolate p-5 text-white">
-                {/* Frosted glass under the text, as tall as the text and a
-                    short fade above it: the lower part of the picture is
-                    blurred and lightly toned, so the text stays legible on any
-                    photo while the rest of the picture is left alone, however
-                    short the text. It runs a pixel past the bottom (clipped by
-                    the card), so no sharp hairline shows on 2x screens. */}
-                <div
-                  aria-hidden
-                  className="absolute inset-x-0 -top-14 -bottom-px -z-10 bg-[linear-gradient(180deg,rgb(9_14_22/0.14),rgb(9_14_22/0.62))] backdrop-blur-lg [mask-image:linear-gradient(180deg,transparent,#000_3.5rem)]"
-                />
-                {it.eyebrow && <p className="t-meta text-white/70">{it.eyebrow}</p>}
-                <p className="mt-1 font-display text-[1.5rem] leading-[1.1] font-medium tracking-[-0.013em]">{it.name}</p>
-                {it.text && <p className="mt-2 line-clamp-3 t-small text-white/75">{it.text}</p>}
-                <p className="mt-4 border-t border-white/20 pt-3 t-small font-medium">
-                  {/* The arrow stays on the last word when the name wraps. */}
-                  Til {it.name.split(" ").slice(0, -1).join(" ")}{it.name.includes(" ") && " "}
-                  <span className="whitespace-nowrap">
-                    {it.name.split(" ").at(-1)}
-                    <HoverArrow className="inline align-[0.05em]" />
-                  </span>
-                </p>
-              </div>
-            </Link>
+            <GroupCard item={it} ratio={2 / 3} sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 80vw" />
           </li>
         ))}
       </ul>
     </div>
+  );
+}
+
+/**
+ * A group as a photo card: the name on the picture over frosted glass, and a
+ * «Til …» line. Shared by the sliding row (GroupCarousel) and the grid on a
+ * discipline page (GroupGrid), so a group looks the same wherever it is listed.
+ */
+export function GroupCard({
+  item,
+  ratio,
+  mdRatio,
+  sizes,
+  lagoonClass,
+}: {
+  item: CarouselItem;
+  ratio: number;
+  mdRatio?: number;
+  sizes: string;
+  /** The stand-in's frame when the group has no photo; whole class names, matching the ratios. */
+  lagoonClass?: string;
+}) {
+  return (
+    <Link href={item.href} className="group relative block overflow-hidden rounded-lg bg-inverse">
+      {item.photo ? (
+        <Photo photo={item.photo} ratio={ratio} mdRatio={mdRatio} sizes={sizes} className="hover-zoom" />
+      ) : (
+        <Lagoon deep className={lagoonClass ?? "aspect-[2/3]"} />
+      )}
+      <div className="absolute inset-x-0 bottom-0 isolate p-5 text-white">
+        {/* Frosted glass under the text, as tall as the text and a
+            short fade above it: the lower part of the picture is
+            blurred and lightly toned, so the text stays legible on any
+            photo while the rest of the picture is left alone, however
+            short the text. It runs a pixel past the bottom (clipped by
+            the card), so no sharp hairline shows on 2x screens. */}
+        <div
+          aria-hidden
+          className="absolute inset-x-0 -top-14 -bottom-px -z-10 bg-[linear-gradient(180deg,rgb(9_14_22/0.14),rgb(9_14_22/0.62))] backdrop-blur-lg [mask-image:linear-gradient(180deg,transparent,#000_3.5rem)]"
+        />
+        {item.eyebrow && <p className="t-meta text-white/70">{item.eyebrow}</p>}
+        <p className="mt-1 font-display text-[1.5rem] leading-[1.1] font-medium tracking-[-0.013em]">{item.name}</p>
+        {item.text && <p className="mt-2 line-clamp-3 t-small text-white/75">{item.text}</p>}
+        <p className="mt-4 border-t border-white/20 pt-3 t-small font-medium">
+          {/* The arrow stays on the last word when the name wraps. */}
+          Til {item.name.split(" ").slice(0, -1).join(" ")}{item.name.includes(" ") && " "}
+          <span className="whitespace-nowrap">
+            {item.name.split(" ").at(-1)}
+            <HoverArrow className="inline align-[0.05em]" />
+          </span>
+        </p>
+      </div>
+    </Link>
   );
 }

@@ -37,7 +37,10 @@ export function PhotoField({
   onRemove,
   onChoose,
   onUploaded,
+  whole,
 }: {
+  /** Show the preview whole, in the picture's own shape, as an article shows it; otherwise in the 16:9 crop of a group's or a venue's page. */
+  whole?: boolean;
   label: string;
   current?: { src: string; alt: string };
   /** Who may be named as photographer for this picture. */
@@ -154,7 +157,11 @@ export function PhotoField({
         {chosen?.preview || current?.src ? (
           // A plain img: the preview is a local file, and the stored one may be a data address.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={covered ?? chosen?.preview ?? current!.src} alt={chosen ? "Forhåndsvisning" : current!.alt} className="aspect-[16/9] w-full object-cover" />
+          <img
+            src={covered ?? chosen?.preview ?? current!.src}
+            alt={chosen ? "Forhåndsvisning" : current!.alt}
+            className={whole ? "mx-auto h-auto max-h-[28rem] w-auto max-w-full" : "aspect-[16/9] w-full object-cover"}
+          />
         ) : (
           <p className="t-small text-ink-3">Ingen bilde ennå</p>
         )}

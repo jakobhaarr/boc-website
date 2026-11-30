@@ -26,7 +26,8 @@ export function VideoHero({
 }: {
   label: string;
   video: { src: string; poster: string; label: string };
-  eyebrow: string;
+  /** Left out where the breadcrumb already says where the page sits. */
+  eyebrow?: string;
   title: string;
   lead: string;
   primary: { href: string; label: string };
@@ -58,8 +59,8 @@ export function VideoHero({
                   className="mb-6 [&_a:hover]:bg-white/10 [&_a:hover]:text-white [&_li>span[aria-current]]:text-white [&_ol]:text-white/70 [&_svg]:text-white/40"
                 />
               )}
-              <p className="t-eyebrow !text-white/75">{eyebrow}</p>
-              <h1 className="mt-3 t-display text-white lg:!text-[3.25rem]">{title}</h1>
+              {eyebrow && <p className="t-eyebrow !text-white/75">{eyebrow}</p>}
+              <h1 className={cn(!!eyebrow && "mt-3", "t-display text-white lg:!text-[3.25rem]")}>{title}</h1>
               <p className="mt-5 max-w-[42ch] t-body-lg text-white/85">{lead}</p>
               <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-7">
                 {/^https?:/.test(primary.href) ? (
@@ -72,7 +73,11 @@ export function VideoHero({
                   </ButtonLink>
                 )}
                 {secondary && (
-                  <Link href={secondary.href} className="inline-flex items-center t-small font-medium text-white hover:text-white/80 max-sm:h-[3.25rem] max-sm:w-full max-sm:justify-center max-sm:rounded-[var(--radius-button)] max-sm:text-[16px] max-sm:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.45)]">
+                  <Link
+                    href={secondary.href}
+                    // A Spond group opens outside the site, in a new tab (or the Spond app on a phone that has it).
+                    {...(/^https?:/.test(secondary.href) ? { target: "_blank", rel: "noreferrer noopener" } : {})}
+                    className="inline-flex items-center t-small font-medium text-white hover:text-white/80 max-sm:h-[3.25rem] max-sm:w-full max-sm:justify-center max-sm:rounded-[var(--radius-button)] max-sm:text-[16px] max-sm:shadow-[inset_0_0_0_1px_rgb(255_255_255/0.45)]">
                     {secondary.label}
                     <HoverArrow />
                   </Link>

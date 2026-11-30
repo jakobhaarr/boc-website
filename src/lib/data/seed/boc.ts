@@ -1026,7 +1026,8 @@ const club = (): Club => ({
   heroPhotoId: "b-ph-hero",
   youthPhotoId: "b-ph-bmx-barn",
   joinPhotoId: "b-ph-join",
-  joinPagePhotoId: "b-ph-kaffebrenneriet",
+  // «Bli medlem» (/bli-med): the same picture as the hero on Terreng 10+ (its coverPhotoId), three riders on a gravel road.
+  joinPagePhotoId: "b-ph-genus-open-04948",
   /* The statement has two jobs in one breath. The weekly training is what a
      member actually gets — 28 of the club's sessions a week are fellestrening
      — so it comes first and is what "hele året" is about: road through the

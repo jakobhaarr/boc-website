@@ -3,7 +3,7 @@ import { isFull, signupsOnNode } from "@/lib/signups";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { ActivityRow } from "@/components/public/activity";
-import { GroupCarousel } from "@/components/public/group-carousel";
+import { GroupGrid } from "@/components/public/group-grid";
 import { JoinBand } from "@/components/public/join-band";
 import { ContactPerson } from "@/components/public/people";
 import { SpondNote } from "@/components/public/schedule-explorer";
@@ -47,10 +47,15 @@ export function SectionPage({ node, site }: { node: OrgNode; site: Site }) {
   const adultGroups = groups.filter((g) => !youthGroups.includes(g) && (g.ageRange?.[0] ?? 0) >= 17);
   const mixedGroups = groups.filter((g) => !youthGroups.includes(g) && !adultGroups.includes(g));
   const audiences = [
-    { groups: adultGroups, label: "for voksne" },
-    { groups: mixedGroups, label: "for ungdom og voksne" },
-    { groups: youthGroups, label: "for barn og ungdom" },
+    { id: "voksne", groups: adultGroups, label: "For voksne" },
+    { id: "ungdom-og-voksne", groups: mixedGroups, label: "For ungdom og voksne" },
+    { id: "barn-og-ungdom", groups: youthGroups, label: "For barn og ungdom" },
   ].filter((a) => a.groups.length);
+  // A card answers to every audience of the groups under it (a section such as Landevei's «Barn og ungdom» has several).
+  const audiencesOf = (nodeId: string) => {
+    const under = org.isLeaf(nodeId) ? [nodeId] : org.groups(nodeId).map((g) => g.id);
+    return audiences.filter((a) => a.groups.some((g) => under.includes(g.id))).map((a) => a.id);
+  };
   const dates = terminliste(inSubtree(db.activities, org, node.id), today)
     .slice(0, 6)
     .map((a) => toActivityView(a, db, org));
@@ -71,17 +76,17 @@ export function SectionPage({ node, site }: { node: OrgNode; site: Site }) {
     ? { href: db.club.signupUrl, label: `Meld deg inn i ${db.club.shortName}`, external: true }
     : { href: "/bli-med", label: "Slik blir du medlem" };
 
-  const eyebrow = [parent && parent.kind !== "club" ? `${org.levelLabel(node)} i ${parent.name}` : org.levelLabel(node), node.ageLabel].filter(Boolean).join(" · ");
+  /* «Gren i Fotball» places a discipline in a club with several sports. In a club with one
+     sport that line only repeats the club's sport («Disiplin i Sykkel»), so it keeps the age alone, if any. */
+  const singleSport = org.sports().length === 1;
+  const eyebrow = [singleSport ? undefined : parent && parent.kind !== "club" ? `${org.levelLabel(node)} i ${parent.name}` : org.levelLabel(node), node.ageLabel].filter(Boolean).join(" · ") || undefined;
+  /* Who the groups are for is not counted here: it is the filter over the
+     grid of groups right below («For voksne», «For barn og ungdom»), which
+     both says it and lets you act on it. A group is for children and youth
+     when its age range ends by YOUTH_MAX_AGE, as on /barn-og-ungdom; for
+     adults when it starts at 17; and for both when it starts young and runs
+     on, like BMX Gruppe 3 from 11. */
   const facts: HeroFact[] = [
-    /* Who the groups are for says more than how many take new riders today:
-       «4 grupper for voksne», «2 grupper for barn og ungdom». A group is for
-       children and youth when its age range ends by YOUTH_MAX_AGE, as on
-       /barn-og-ungdom; for adults when it starts at 17; and for both when it
-       starts young and runs on, like BMX Gruppe 3 from 11. A discipline with
-       only one kind keeps a plain count. */
-    ...(audiences.length > 1
-      ? audiences.map((a) => ({ value: groupCount(org, node.id, a.groups.length), label: a.label }))
-      : [{ value: groupCount(org, node.id, groups.length), label: `i ${node.name}` }]),
     ...(node.ageLabel ? [{ value: node.ageLabel, label: "Alder" }] : []),
     /* Landevei names its two meeting places with their times: the adult
        groups ride from Bekkestua torg on weekdays and from Kaffebrenneriet
@@ -111,10 +116,9 @@ export function SectionPage({ node, site }: { node: OrgNode; site: Site }) {
         title={node.name}
         description={node.description ?? node.summary}
         photo={heroPhotoFor(db, org, node.id)}
-        // A discipline is a choice between groups, so its first action is to see them.
-        primaryHref="#grupper"
-        primaryLabel={`Se gruppene i ${node.name}`}
-        joinHref={node.joinGroup?.url ?? "#bli-med"}
+        /* No buttons: a discipline is a choice between groups, and the groups
+           come right under the hero. How to join is on each group's page and in
+           «Bli med» at the foot of this one. */
         facts={facts}
       />
 
@@ -128,9 +132,10 @@ export function SectionPage({ node, site }: { node: OrgNode; site: Site }) {
             eyebrow="Lag og grupper"
             title={`${groupCount(org, node.id, groups.length)} i ${node.name}.`}
           />
-          <GroupCarousel
+          <GroupGrid
             label={`Lag og grupper i ${node.name}`}
             className="mt-8"
+            filters={audiences.map((a) => ({ id: a.id, label: a.label }))}
             items={children.map((c) => {
               const leaf = org.isLeaf(c.id);
               return {
@@ -140,6 +145,7 @@ export function SectionPage({ node, site }: { node: OrgNode; site: Site }) {
                 eyebrow: leaf ? c.ageLabel : [groupCount(org, c.id, org.groups(c.id).length), c.ageLabel].filter(Boolean).join(" · "),
                 text: c.summary,
                 photo: heroPhotoFor(db, org, c.id),
+                audiences: audiencesOf(c.id),
               };
             })}
           />

@@ -132,7 +132,6 @@ export function GroupPage({ node, site }: { node: OrgNode; site: Site }) {
      the times, when to arrive and the Spond step. Without any first-training
      facts the section does not exist, and «Når og hvor» keeps its own place. */
   const meetUpInFirst = simple && firstTraining.length > 0;
-  const firstRows = meetUpInFirst ? firstTraining.filter((i) => !["tid", "arrive", "spondFirstTime"].includes(i.id)) : firstTraining;
   const quotes = groupQuotesFor(db, node, today);
   const stories = [...articlesInSubtree(db, org, node.id), ...articlesFromParents(db, org, node.id)]
     .sort(byPublishedDesc)
@@ -141,6 +140,13 @@ export function GroupPage({ node, site }: { node: OrgNode; site: Site }) {
   const venues = (node.venueIds ?? []).flatMap((id) => db.venues.filter((v) => v.id === id));
   const siblings = parent && parent.kind !== "sport" && parent.kind !== "club" ? org.children(parent.id).filter((c) => c.id !== node.id) : [];
   const spond = node.externalLinks?.find((l) => l.kind === "spond");
+  /* With «Når og hvor» in the section, its Spond note (SpondNote) is the Spond button there, so the rows keep
+     none of their own: no «Spond» row, and no button under «Påmelding». */
+  const firstRows = meetUpInFirst
+    ? firstTraining
+        .filter((i) => !["tid", "arrive", "spondFirstTime", ...(spond ? ["spond"] : [])].includes(i.id))
+        .map((i) => (spond && i.action ? { ...i, action: undefined } : i))
+    : firstTraining;
   // Where questions go: the group's Spond, whether it is listed as a link or is how people join.
   const spondAsk = spond ?? (node.joinGroup?.kind === "spond" ? { url: node.joinGroup.url, label: node.joinGroup.label } : undefined);
   const usefulLinks = node.externalLinks?.filter((l) => l.kind !== "spond") ?? [];
@@ -155,7 +161,9 @@ export function GroupPage({ node, site }: { node: OrgNode; site: Site }) {
   const season = seasonView(db, org, node.id, seasonOf(today), today);
   const nextSeasonHref = season.next ? org.href(season.next.node.id) : undefined;
   const levelLabel = org.levelLabel(node);
-  const context = parent && parent.kind !== "club" ? `${levelLabel} i ${parent.name}` : levelLabel;
+  /* «Lag i J16» says where a team sits in a club with several sports. In a club with one
+     sport the breadcrumb right above already says «BMX › Gruppe 1», so there is no line. */
+  const context = org.sports().length === 1 ? undefined : parent && parent.kind !== "club" ? `${levelLabel} i ${parent.name}` : levelLabel;
   const memberWord = sport?.id === "fotball" ? "spillere" : "utøvere";
   const weekdays = [...new Set(sessions.map((s) => s.weekday))].sort((a, b) => a - b);
   const days = weekdays.length;
@@ -199,6 +207,15 @@ export function GroupPage({ node, site }: { node: OrgNode; site: Site }) {
     .map((n) => ({ label: n.name, href: org.href(n.id) }));
 
   // Road groups only (not Zwift itself): from 1 November up to 1 March, local date.
+  /* The hero's second action. Where the group has a Spond, that is it: signing up,
+     changes and messages are all there, so it belongs at the top, not at the foot of
+     the page. Otherwise the terminliste, further down this same page (#neste), and
+     only a group that has hidden it sends you to the club's full list. A group may
+     set both actions itself (OrgNode.heroActions). */
+  const heroNext = node.heroActions?.primary ?? (spondAsk
+    ? { href: spondAsk.url, label: "Åpne gruppa i Spond" }
+    : { href: node.hideSections?.includes("terminliste") ? `/aktiviteter/treningsaret?gruppe=${node.id}#terminliste` : "#neste", label: "Se terminliste" });
+
   const zwiftNode = org.get("b-zwift");
   const month = Number(today.slice(5, 7));
   const inZwiftWinter = month >= 11 || month <= 2;
@@ -221,7 +238,7 @@ export function GroupPage({ node, site }: { node: OrgNode; site: Site }) {
           title={node.pageHeading ?? node.name}
           lead={node.description ?? node.summary ?? ""}
           primary={{ href: node.heroActions?.secondary.href ?? (firstTraining.length ? "#forste-trening" : "#bli-med"), label: node.heroActions?.secondary.label ?? "Prøv en trening" }}
-          secondary={{ href: node.heroActions?.primary.href ?? `/aktiviteter/treningsaret?gruppe=${node.id}#terminliste`, label: node.heroActions?.primary.label ?? "Se terminliste" }}
+          secondary={heroNext}
           facts={facts}
         />
       ) : (
@@ -234,8 +251,8 @@ export function GroupPage({ node, site }: { node: OrgNode; site: Site }) {
           photo={photo}
           anchorToSlant={node.heroAnchor === "slant"}
           mobileRatio={node.heroMobileRatio}
-          primaryHref={node.heroActions?.primary.href ?? `/aktiviteter/treningsaret?gruppe=${node.id}#terminliste`}
-          primaryLabel={node.heroActions?.primary.label ?? "Se terminliste"}
+          primaryHref={heroNext.href}
+          primaryLabel={heroNext.label}
           joinHref={node.heroActions?.secondary.href ?? (firstTraining.length ? "#forste-trening" : "#bli-med")}
           // Spond is where sessions are signed up for, so the main action is to come along, not to browse a list.
           joinLabel={node.heroActions?.secondary.label ?? "Prøv en trening"}

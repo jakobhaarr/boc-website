@@ -9,7 +9,7 @@ export interface FirstTrainingItem {
   id: string;
   label: string;
   value: string | string[];
-  /** A link under the answer: the Spond group, under «Spond før første trening». */
+  /** A link under the answer: the group's Spond, under «Spond før første trening», «Påmelding» or a «Spond» row of its own. */
   action?: { href: string; label: string };
 }
 
@@ -95,7 +95,24 @@ export function firstTrainingFor(db: Db, org: Org, nodeId: string, today: ISODat
     fact("keepUp") ? { id: "henger-med", label: "Hvis du ikke henger med", value: fact("keepUp")! } : undefined,
     fact("trial") ? { id: "medlemskap", label: "Medlemskap", value: fact("trial")! } : undefined,
   ];
-  return items.filter((i): i is FirstTrainingItem => !!i);
+  const list = items.filter((i): i is FirstTrainingItem => !!i);
+  /* Every group with a Spond group has a button to it here, with the hint about
+     «member» under it (FirstTraining): that is where sign-up, turning up and
+     last-minute changes are. Where the club has written «Spond før første trening»
+     (Landevei) the button is under that. Otherwise it goes under «Påmelding», which
+     is about the same step; and a group without that row gets a «Spond» row of its own. */
+  if (spondUrl && !list.some((i) => i.action)) {
+    const action = { href: spondUrl, label: "Åpne gruppa i Spond" };
+    const signUp = list.find((i) => i.id === "signUp");
+    if (signUp) signUp.action = action;
+    else {
+      const spondRow = { id: "spond", label: "Spond", value: "Påmelding, oppmøte og beskjeder om endringer kommer i Spond. Bli med i gruppa der før du kommer.", action };
+      // Before «Se etter» and what follows it, after the practical rows.
+      const at = list.findIndex((i) => ["se-etter", "henger-med", "medlemskap"].includes(i.id));
+      list.splice(at === -1 ? list.length : at, 0, spondRow);
+    }
+  }
+  return list;
 }
 
 /** One fact for a compact summary (the finder's result): the nearest level's value. */

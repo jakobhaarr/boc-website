@@ -47,7 +47,8 @@ export function NodeHero({
   mobileRatio = 4 / 3,
 }: {
   breadcrumb: { label: string; href?: string }[];
-  eyebrow: ReactNode;
+  /** The small line over the name; left out where the breadcrumb already says where the page sits (a club with one sport). */
+  eyebrow?: ReactNode;
   title: string;
   titleMuted?: string;
   /**
@@ -60,9 +61,10 @@ export function NodeHero({
   titleLogo?: { src: string; width: number; height: number };
   description?: string;
   photo?: PhotoRecord;
-  primaryHref: string;
-  primaryLabel: string;
-  joinHref: string;
+  /** Without both actions the hero has no buttons: a discipline page, whose groups follow right under it. */
+  primaryHref?: string;
+  primaryLabel?: string;
+  joinHref?: string;
   /** The secondary action's label; «Bli med» unless the page has a better next step. */
   joinLabel?: string;
   facts: HeroFact[];
@@ -104,15 +106,17 @@ export function NodeHero({
   // is half the height times tan(21.25°) (0.389) further left. The picture's frame starts there instead of 6 rem under the dark part.
   const heroClamp = tall ? "clamp(26rem, calc(100svh - var(--header-h) - 13.9rem), 50rem)" : "clamp(22rem, calc(100svh - var(--header-h) - 13.9rem), 30rem)";
   const anchor = anchorToSlant && overlayTitle;
-  const primaryAction = leadWith === "join" ? { href: joinHref, label: joinLabel } : { href: primaryHref, label: primaryLabel };
-  const otherAction = leadWith === "join" ? { href: primaryHref, label: primaryLabel } : { href: joinHref, label: joinLabel };
+  const join = joinHref ? { href: joinHref, label: joinLabel } : undefined;
+  const next = primaryHref && primaryLabel ? { href: primaryHref, label: primaryLabel } : undefined;
+  const primaryAction = leadWith === "join" ? join : next;
+  const otherAction = leadWith === "join" ? next : join;
   const heading = (
     <>
-      <p className="t-eyebrow">{eyebrow}</p>
+      {eyebrow && <p className="t-eyebrow">{eyebrow}</p>}
       {/* In the dark column the name stays on one line: from lg its size is fitted to the column's width (cqw, the column is
           a size container), at most the usual display size, by the number of characters at about 0.56 em each. */}
       <h1
-        className={cn("mt-3 t-display", overlayTitle && "lg:whitespace-nowrap lg:![font-size:var(--fit)]")}
+        className={cn(!!eyebrow && "mt-3", "t-display", overlayTitle && "lg:whitespace-nowrap lg:![font-size:var(--fit)]")}
         style={overlayTitle ? ({ "--fit": `min(3.25rem, ${(100 / (Math.max(title.length + (titleMuted ? titleMuted.length + 1 : 0), 6) * 0.56)).toFixed(2)}cqw)` } as React.CSSProperties) : undefined}
       >
         {titleLogo ? (
@@ -134,7 +138,7 @@ export function NodeHero({
   /* The one main action is the club's yellow, as on the front page. */
   const yellow = overlayTitle ? "!bg-club-surface !text-on-club hover:!bg-[var(--club-primary-hover)]" : "";
   const linkOnPhoto = overlayTitle ? "lg:!text-white lg:hover:!text-white/80" : "";
-  const actions = (
+  const actions = primaryAction && (
     <div className={cn("flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6", overlayTitle ? "mt-6 lg:mt-4" : "mt-6")}>
       {/* A join link out of the site (a Spond group) opens in a new tab. */}
       {/^https?:/.test(primaryAction.href) ? (
@@ -146,7 +150,7 @@ export function NodeHero({
           {primaryAction.label}
         </ButtonLink>
       )}
-      {/^https?:/.test(otherAction.href) ? (
+      {!otherAction ? null : /^https?:/.test(otherAction.href) ? (
         <ExternalButton href={otherAction.href} variant="link" size="md" arrow className={cn(linkOnPhoto, "max-sm:h-[3.25rem] max-sm:w-full max-sm:justify-center max-sm:rounded-[var(--radius-button)] max-sm:bg-surface max-sm:text-[16px] max-sm:shadow-[inset_0_0_0_1px_var(--border-strong)]")}>
           {otherAction.label}
         </ExternalButton>

@@ -17,6 +17,7 @@ import { DangerZone } from "@/components/admin/danger-zone";
 import { HistoryList, type HistoryRow } from "@/components/admin/group-editor";
 import { ButtonRow, HeadingRow, HtmlRow, PhotoRow, PlusMenu, newId } from "@/components/admin/body-editor";
 import { PhotoField } from "@/components/admin/photo-field";
+import { VideoField } from "@/components/admin/video-field";
 import { PhotoLibraryPicker } from "@/components/admin/photo-library-picker";
 import { SaveBar } from "@/components/admin/save-bar";
 import { announceChange } from "@/components/public/live-refresh";
@@ -44,6 +45,8 @@ interface ArticleView {
   maxPublishedAt: string;
   /** The main picture now, if it has one. */
   hero?: { id: string; src: string; alt: string };
+  /** The film shown in the main picture's place, if it has one. */
+  video?: { src: string; width: number; height: number; credit: string };
 }
 
 type Tab = "innlegg" | "historikk";
@@ -318,6 +321,7 @@ export function ArticleEditor({
 
             {/* The main picture: uploaded (with who took it, who is in it and their consent), or taken from the library. These act at once, as on a group's page. */}
             <PhotoField
+              whole
               label="Bilde"
               current={article.hero && { src: article.hero.src, alt: article.hero.alt }}
               photographers={photo.photographers}
@@ -330,6 +334,14 @@ export function ArticleEditor({
               }}
               onRemove={() => removeArticlePhoto(article.id)}
               onChoose={(photoId) => chooseArticlePhoto(article.id, photoId)}
+            />
+
+            <VideoField
+              articleId={article.id}
+              current={article.video}
+              photographers={photo.photographers}
+              clubName={photo.clubName}
+              people={photo.members.map((m) => ({ ...m, status: "visible" as const }))}
             />
 
             <div className="grid gap-4">
@@ -448,6 +460,7 @@ export function ArticleEditor({
               >
                 {pictureAfter?.mode === "upload" ? (
                   <PhotoField
+                    whole
                     label="Nytt bilde"
                     photographers={photo.photographers}
                     clubName={photo.clubName}
