@@ -182,8 +182,12 @@ export function toStoryView(a: Article, db: Db, org: Org, now: LocalDateTime): S
     !node || node.kind === "club"
       ? "Klubben"
       : org.sports().length === 1
-        ? sport?.id === node.id ? node.name : nameInContext(org, node.id)
-        : sport && sport.id !== node.id ? `${sport.name} · ${node.name}` : node.name;
+        ? sport?.id === node.id
+          ? node.name
+          : nameInContext(org, node.id)
+        : sport && sport.id !== node.id
+          ? `${sport.name} · ${node.name}`
+          : node.name;
   return {
     id: a.id,
     href: articleHref(a),
