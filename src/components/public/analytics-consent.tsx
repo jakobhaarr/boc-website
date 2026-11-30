@@ -133,11 +133,15 @@ export function AnalyticsConsent({ measurementId }: { measurementId?: string }) 
         </Link>
       </p>
       {choice && <p className="mt-2 t-meta text-ink-3">Nå: {choice === "ja" ? "du har sagt ja til statistikk" : "du har sagt nei til statistikk"}.</p>}
-      <div className="mt-4 grid gap-2 sm:grid-cols-2">
-        <Button variant="secondary" onClick={() => decide("nei")}>
+      {/* «Nei takk» left and «Ja» right, side by side on a phone too (an exception to stacking buttons there), so the yes is
+          easy to hit with a thumb. Large buttons; a little less side padding on a phone so both labels fit on one line. */}
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        <Button variant="secondary" size="lg" className="max-sm:px-3" onClick={() => decide("nei")}>
           Nei takk
         </Button>
-        <Button variant="secondary" onClick={() => decide("ja")}>
+        {/* The yes is black (the inverse surface: near-black in the light theme, light in the dark one), not the club's
+            action colour; «Nei takk» is the same size beside it, just as easy to press. */}
+        <Button variant="primary" size="lg" className="!bg-inverse !text-ink-inverse hover:!opacity-90 max-sm:px-3" onClick={() => decide("ja")}>
           Ja, det er greit
         </Button>
       </div>
