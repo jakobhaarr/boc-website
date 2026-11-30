@@ -371,10 +371,11 @@ export default async function HomePage() {
                     eyebrow: [groupCount(org, entry.id, org.groups(entry.id).length), entry.ages].filter(Boolean).join(" · "),
                     photo: heroPhotoFor(db, org, entry.id),
                   }}
-                  ratio={2 / 1}
+                  ratio={3 / 2}
                   mdRatio={4 / 3}
                   sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
-                  lagoonClass="aspect-[2/1] md:aspect-[4/3]"
+                  lagoonClass="aspect-[3/2] md:aspect-[4/3]"
+                  compact
                 />
               </li>
             ))}
