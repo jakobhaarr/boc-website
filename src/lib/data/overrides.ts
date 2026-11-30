@@ -121,14 +121,20 @@ export function applyOverrides(seed: Db, overrides: Overrides): Db {
  * stored choice is lost.
  */
 function withoutRetiredExamples(seed: Db["club"], stored: Db["club"]): Db["club"] {
-  // The information pages (`Club.pages`, /klubben/<slug>), the sponsors, and the address and phone number cannot be edited in admin, so they always follow
-  // the code: a text or a sponsor corrected in the seed reaches the site even when the club record was saved from admin before.
+  // The information pages (`Club.pages`, /klubben/<slug>), the sponsors, the address and phone number, and the club's own pictures
+  // (the front page hero, the join band on group pages, /bli-med and the youth page) cannot be edited in admin, so they always
+  // follow the code: a text, a sponsor or a picture changed in the seed reaches the site even when the club record was saved
+  // from admin before. (A copy saved before `joinPagePhotoId` existed kept /bli-med without a picture.)
   const club = {
     ...stored,
     ...(seed.pages && { pages: seed.pages }),
     ...(seed.sponsors && { sponsors: seed.sponsors }),
     ...(seed.address && { address: seed.address }),
     ...(seed.phone && { phone: seed.phone }),
+    ...(seed.heroPhotoId && { heroPhotoId: seed.heroPhotoId }),
+    ...(seed.joinPhotoId && { joinPhotoId: seed.joinPhotoId }),
+    ...(seed.joinPagePhotoId && { joinPagePhotoId: seed.joinPagePhotoId }),
+    ...(seed.youthPhotoId && { youthPhotoId: seed.youthPhotoId }),
     ...(!stored.bylaws && seed.bylaws && { bylaws: seed.bylaws }),
   }; // a club record saved before the bylaws existed would otherwise make /vedtekter a 404
   if (!club.testimonials?.some((t) => t.example)) return club;

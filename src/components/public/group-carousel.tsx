@@ -102,6 +102,7 @@ export function GroupCard({
   mdRatio,
   sizes,
   lagoonClass,
+  compact = false,
 }: {
   item: CarouselItem;
   ratio: number;
@@ -109,6 +110,11 @@ export function GroupCard({
   sizes: string;
   /** The stand-in's frame when the group has no photo; whole class names, matching the ratios. */
   lagoonClass?: string;
+  /**
+   * A low card (the front page's disciplines): the name with its arrow, no «Til …» line and a shorter fade, so the
+   * frosted glass covers only the foot of the picture and the riders above it stay sharp.
+   */
+  compact?: boolean;
 }) {
   return (
     <Link href={item.href} className="group relative block overflow-hidden rounded-lg bg-inverse">
@@ -117,7 +123,7 @@ export function GroupCard({
       ) : (
         <Lagoon deep className={lagoonClass ?? "aspect-[2/3]"} />
       )}
-      <div className="absolute inset-x-0 bottom-0 isolate p-5 text-white">
+      <div className={cn("absolute inset-x-0 bottom-0 isolate text-white", compact ? "px-5 pt-3 pb-4" : "p-5")}>
         {/* Frosted glass under the text, as tall as the text and a
             short fade above it: the lower part of the picture is
             blurred and lightly toned, so the text stays legible on any
@@ -126,11 +132,20 @@ export function GroupCard({
             the card), so no sharp hairline shows on 2x screens. */}
         <div
           aria-hidden
-          className="absolute inset-x-0 -top-14 -bottom-px -z-10 bg-[linear-gradient(180deg,rgb(9_14_22/0.14),rgb(9_14_22/0.62))] backdrop-blur-lg [mask-image:linear-gradient(180deg,transparent,#000_3.5rem)]"
+          className={cn(
+            "absolute inset-x-0 -bottom-px -z-10 bg-[linear-gradient(180deg,rgb(9_14_22/0.14),rgb(9_14_22/0.62))] backdrop-blur-lg",
+            compact ? "-top-6 [mask-image:linear-gradient(180deg,transparent,#000_1.5rem)]" : "-top-14 [mask-image:linear-gradient(180deg,transparent,#000_3.5rem)]",
+          )}
         />
         {item.eyebrow && <p className="t-meta text-white/70">{item.eyebrow}</p>}
-        <p className="mt-1 font-display text-[1.5rem] leading-[1.1] font-medium tracking-[-0.013em]">{item.name}</p>
+        <p className="mt-1 font-display text-[1.5rem] leading-[1.1] font-medium tracking-[-0.013em]">
+          {item.name}
+          {/* Centred on the capitals in a name of capitals only («BMX»), on the small letters otherwise («Banesykling»),
+              so it sits by the letters next to it rather than above them. */}
+          {compact && <HoverArrow className={cn("ml-1 inline size-[0.7em]", /\p{Ll}/u.test(item.name) ? "align-middle" : "align-[0.05em]")} />}
+        </p>
         {item.text && <p className="mt-2 line-clamp-3 t-small text-white/75">{item.text}</p>}
+        {!compact && (
         <p className="mt-4 border-t border-white/20 pt-3 t-small font-medium">
           {/* The arrow stays on the last word when the name wraps. */}
           Til {item.name.split(" ").slice(0, -1).join(" ")}{item.name.includes(" ") && " "}
@@ -139,6 +154,7 @@ export function GroupCard({
             <HoverArrow className="inline align-[0.05em]" />
           </span>
         </p>
+        )}
       </div>
     </Link>
   );
