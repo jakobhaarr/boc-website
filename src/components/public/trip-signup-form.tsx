@@ -31,7 +31,7 @@ export function TripSignupForm() {
 
   return (
     <form
-      className="relative grid gap-5 rounded-lg bg-surface p-5 shadow-card ring-1 ring-line sm:p-6"
+      className="relative grid content-start gap-5 self-start rounded-lg bg-surface p-5 shadow-card ring-1 ring-line sm:p-6"
       onSubmit={(e) => {
         e.preventDefault();
         const f = new FormData(e.currentTarget);
@@ -96,7 +96,7 @@ export function TripSignupForm() {
               <label
                 key={value}
                 className={cn(
-                  "flex cursor-pointer items-center justify-between gap-4 rounded-md border bg-surface px-4 py-3.5 transition-colors duration-150 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-focus/30",
+                  "flex cursor-pointer flex-col items-start gap-0.5 rounded-md border bg-surface px-4 py-3 transition-colors duration-150 has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-focus/30",
                   room === value ? "border-[var(--club-link)] bg-club-tint ring-1 ring-[var(--club-link)]" : "border-line-strong hover:border-ink-3",
                 )}
               >
