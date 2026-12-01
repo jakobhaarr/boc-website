@@ -31,6 +31,9 @@ import { ALL_PERMISSIONS, can, canAnywhere, grantable, grantProblem, permsOf, PR
 import { anonymisePerson } from "@/lib/privacy";
 import { EDITABLE_KEYS, FIRST_TRAINING_FIELDS, ABOUT_FIELDS, validateGroupEdit, validateStructureEdit, type GroupEdit, type StructureEdit } from "@/lib/group-fields";
 import { paceGuideOf } from "@/lib/rider-fit";
+import { cropProblem, withCrop, type PhotoCrop } from "@/lib/photo-crop";
+import { applyWeekly, sameWeekly, toWeeklyInput, weeklyProblem } from "@/lib/weekly-edit";
+import { withOccurrences } from "@/lib/data/seed";
 import { LEAD_MAX, publishedAtError, scheduledAtError, validateArticleEdit, type ArticleEdit } from "@/lib/article-edit";
 import { MAX_UPLOAD_BYTES } from "@/lib/upload-limits";
 import { MERGE_FIELDS, mergePeople, mergeProblem, type MergePicks } from "@/lib/merge-people";
@@ -61,6 +64,7 @@ import type {
   Db,
   External,
   Feedback,
+  GroupDraft,
   Inline,
   MembershipRole,
   NodeKind,
@@ -70,6 +74,7 @@ import type {
   Photographer,
   RoleKind,
   User,
+  WeeklySessionInput,
 } from "@/lib/types";
 import { externalArticleUsage, externalPhotoUsage, normaliseName, validateExternalName } from "@/lib/externals";
 import { consentMail } from "@/lib/consent-mail";
@@ -1578,13 +1583,15 @@ export async function createNode(input: { parentId: string; name: string; kind: 
 
 /* ─── Group editor ──────────────────────────────────────────────────────── */
 
-export type GroupEditResult = { ok: true; changed: string[] } | { ok: false; error: string };
+/** `weekly`: the group's weekly sessions as stored after a publish that changed them, with the ids new ones got. */
+export type GroupEditResult = { ok: true; changed: string[]; weekly?: WeeklySessionInput[] } | { ok: false; error: string };
 
 const EDITABLE_KINDS: NodeKind[] = ["discipline", "ageGroup", "team"];
 const FIELD_LABEL: Record<string, string> = {
   ...Object.fromEntries(ABOUT_FIELDS.map((f) => [f.key, f.label.toLowerCase()])),
   firstTraining: "første trening",
   paceGuide: "fart og FTP",
+  weekly: "ukeplan",
   name: "navn",
   ageLabel: "aldersbeskrivelse",
   ageRange: "aldersgrenser",
@@ -1601,7 +1608,7 @@ const FIELD_LABEL: Record<string, string> = {
  * rest keeps following the code.
  */
 export async function updateGroup(nodeId: string, edit: GroupEdit): Promise<GroupEditResult> {
-  const { clubId, org, user, now } = await context();
+  const { clubId, db, org, user, now } = await context();
   const node = org.get(nodeId);
   if (!node || !EDITABLE_KINDS.includes(node.kind)) return { ok: false, error: "Fant ikke gruppen." };
   if (!can(user, org, node.id, "edit_group")) return { ok: false, error: "Du har ikke tilgang til å endre denne gruppen." };
@@ -1626,13 +1633,33 @@ export async function updateGroup(nodeId: string, edit: GroupEdit): Promise<Grou
     note("firstTraining", node.firstTraining ?? {}, next);
   }
   if (edit.paceGuide) note("paceGuide", paceGuideOf(node) ?? null, edit.paceGuide);
+  const own = db.series.filter((x) => x.nodeId === node.id);
+  if (edit.weekly) {
+    const problem = weeklyProblem(edit.weekly, own, db.venues);
+    if (problem) return { ok: false, error: problem };
+    const before = own.map(toWeeklyInput);
+    if (!sameWeekly(before, edit.weekly)) fields.weekly = { before, after: edit.weekly };
+  }
 
   const changed = Object.keys(fields);
-  if (!changed.length) return { ok: true, changed };
+  // Publishing always ends a saved draft: what the editor sent is now the group's page.
+  if (!changed.length) {
+    if (node.draft) await mutate(clubId, (d) => void delete d.nodes.find((x) => x.id === node.id)!.draft);
+    if (node.draft) refreshAll();
+    return { ok: true, changed };
+  }
 
+  const stamp = Date.now().toString(36);
   await mutate(clubId, (d) => {
     const n = d.nodes.find((x) => x.id === node.id)!;
     for (const key of EDITABLE_KEYS) if (fields[key]) (n as unknown as Record<string, unknown>)[key] = fields[key].after;
+    if (fields.weekly) {
+      // New sessions get their ids here, and the log keeps the list as stored, so going back restores the same ids.
+      d.series = applyWeekly(d.series, n.id, edit.weekly!, (i) => `ser-${n.id}-${stamp}-${i}`);
+      fields.weekly.after = d.series.filter((x) => x.nodeId === n.id).map(toWeeklyInput);
+      withOccurrences(d);
+    }
+    delete n.draft;
     n.updatedAt = now;
     n.updatedByUserId = user.id;
     n.updatedNote = "Tekster endret";
@@ -1646,7 +1673,7 @@ export async function updateGroup(nodeId: string, edit: GroupEdit): Promise<Grou
     });
   });
   refreshAll();
-  return { ok: true, changed };
+  return { ok: true, changed, ...(fields.weekly && { weekly: fields.weekly.after as WeeklySessionInput[] }) };
 }
 
 /** Puts back what an earlier edit changed. Logged as a new edit, so it can be undone too. */
@@ -1662,6 +1689,12 @@ export async function restoreGroupVersion(auditId: string): Promise<GroupEditRes
   const structure = ["name", "ageLabel", "ageRange"];
   const mayRestoreStructure = !!node.parentId && can(user, org, node.parentId, "edit_group");
   for (const [key, { before }] of Object.entries(entry.change.fields)) {
+    if (key === "weekly") {
+      // The sessions as they were; any added since are removed, and ids that are gone come back.
+      const current = db.series.filter((x) => x.nodeId === node.id).map(toWeeklyInput);
+      if (Array.isArray(before) && !sameWeekly(current, before as WeeklySessionInput[])) restored.weekly = { before: current, after: before };
+      continue;
+    }
     const isStructure = structure.includes(key);
     if (isStructure ? !mayRestoreStructure : !(EDITABLE_KEYS as readonly string[]).includes(key)) continue;
     const current = (node as unknown as Record<string, unknown>)[key] ?? (key === "paceGuide" ? paceGuideOf(node) : undefined);
@@ -1673,7 +1706,11 @@ export async function restoreGroupVersion(auditId: string): Promise<GroupEditRes
 
   await mutate(clubId, (d) => {
     const n = d.nodes.find((x) => x.id === node.id)!;
-    for (const key of changed) (n as unknown as Record<string, unknown>)[key] = restored[key].after;
+    for (const key of changed) if (key !== "weekly") (n as unknown as Record<string, unknown>)[key] = restored[key].after;
+    if (restored.weekly) {
+      d.series = restoreWeekly(d.series, n.id, restored.weekly.after as WeeklySessionInput[]);
+      withOccurrences(d);
+    }
     n.updatedAt = now;
     n.updatedByUserId = user.id;
     n.updatedNote = "Tidligere versjon gjenopprettet";
@@ -1688,6 +1725,93 @@ export async function restoreGroupVersion(auditId: string): Promise<GroupEditRes
   });
   refreshAll();
   return { ok: true, changed };
+}
+
+/**
+ * A session list from the log, put back as it was: kept ids keep their other
+ * fields, ids that were removed since come back under the same id (so the
+ * history and other logs still point at them), and sessions added since go.
+ */
+function restoreWeekly(all: Db["series"], nodeId: string, rows: WeeklySessionInput[]): Db["series"] {
+  return applyWeekly(all, nodeId, rows, (i) => rows[i].id ?? `ser-${nodeId}-${Date.now().toString(36)}-${i}`);
+}
+
+/* ─── Drafts («Lagre utkast») ──────────────────────────────────────────── */
+
+/**
+ * Save the group editor's form without publishing it. The draft is the whole
+ * form (types.ts GroupDraft), kept on the group and shown only in admin and in
+ * the preview (`?utkast=1`) until it is published (updateGroup) or deleted.
+ * Checked as strictly as a publish, so a draft can always be published as it is.
+ */
+export async function saveGroupDraft(nodeId: string, input: Omit<GroupDraft, "savedAt" | "savedByUserId">): Promise<{ ok: true; savedAt: string } | { ok: false; error: string }> {
+  const { clubId, db, org, user, now } = await context();
+  const node = org.get(nodeId);
+  if (!node || !EDITABLE_KINDS.includes(node.kind)) return { ok: false, error: "Fant ikke gruppen." };
+  if (!can(user, org, node.id, "edit_group")) return { ok: false, error: "Du har ikke tilgang til å endre denne gruppen." };
+  const firstTraining = Object.fromEntries(
+    FIRST_TRAINING_FIELDS.flatMap((f) => (typeof input.firstTraining?.[f.key] === "string" ? [[f.key, input.firstTraining[f.key]!]] : [])),
+  ) as GroupDraft["firstTraining"];
+  const text = (v: unknown) => (typeof v === "string" ? v : "");
+  const edit: GroupEdit = {
+    summary: text(input.summary),
+    description: text(input.description),
+    joinInfo: text(input.joinInfo),
+    firstTraining,
+    ...(input.paceGuide && { paceGuide: input.paceGuide }),
+  };
+  const invalid = validateGroupEdit(edit);
+  if (invalid) return { ok: false, error: invalid };
+  if (input.weekly) {
+    const problem = weeklyProblem(
+      input.weekly,
+      db.series.filter((x) => x.nodeId === node.id),
+      db.venues,
+    );
+    if (problem) return { ok: false, error: problem };
+  }
+  const draft: GroupDraft = {
+    summary: edit.summary!,
+    description: edit.description!,
+    joinInfo: edit.joinInfo!,
+    firstTraining,
+    ...(edit.paceGuide && { paceGuide: edit.paceGuide }),
+    ...(input.weekly && { weekly: input.weekly.map(cleanWeeklyRow) }),
+    savedAt: now,
+    savedByUserId: user.id,
+  };
+  await mutate(clubId, (d) => {
+    d.nodes.find((x) => x.id === node.id)!.draft = draft;
+  });
+  // Only admin shows a draft: the public pages are unchanged, so no refresh is announced.
+  revalidatePath("/admin", "layout");
+  return { ok: true, savedAt: now };
+}
+
+/** Only the fields a weekly row has, so a draft never stores anything else the browser sent. */
+const cleanWeeklyRow = (r: WeeklySessionInput): WeeklySessionInput => ({
+  ...(r.id && { id: r.id }),
+  title: r.title,
+  weekday: r.weekday,
+  start: r.start,
+  end: r.end,
+  startApprox: !!r.startApprox,
+  venueId: r.venueId,
+  locationNote: r.locationNote,
+  note: r.note,
+  from: r.from,
+  to: r.to,
+});
+
+/** Throw a saved draft away. The published page is not touched. */
+export async function deleteGroupDraft(nodeId: string): Promise<{ ok: true } | { ok: false; error: string }> {
+  const { clubId, org, user } = await context();
+  const node = org.get(nodeId);
+  if (!node || !can(user, org, node.id, "edit_group")) return { ok: false, error: "Du har ikke tilgang til å endre denne gruppen." };
+  if (!node.draft) return { ok: true };
+  await mutate(clubId, (d) => void delete d.nodes.find((x) => x.id === node.id)!.draft);
+  revalidatePath("/admin", "layout");
+  return { ok: true };
 }
 
 /* ─── Deleting ──────────────────────────────────────────────────────────── */
@@ -3030,6 +3154,32 @@ export async function chooseGroupPhoto(nodeId: string, photoId: string): Promise
     n.updatedByUserId = user.id;
     n.updatedNote = "Bilde endret";
     d.audit.unshift({ id: `audit-${Date.now().toString(36)}`, at: now, actorUserId: user.id, action: "editGroup", summary: `Brukte et bilde fra biblioteket for ${node.name}` });
+  });
+  refreshAll();
+  return { ok: true };
+}
+
+/**
+ * Adjust how a group's main picture is cropped (lib/photo-crop.ts). The crop
+ * belongs to the picture, so it changes wherever the picture is used; the
+ * editor says so first. Live at once, like changing the picture.
+ */
+export async function setGroupPhotoCrop(nodeId: string, crop: PhotoCrop): Promise<PhotoResult> {
+  const { clubId, db, org, user, now } = await context();
+  const node = org.get(nodeId);
+  if (!node || !can(user, org, node.id, "edit_group")) return { ok: false, error: "Du har ikke tilgang til å endre denne gruppen." };
+  const photo = db.photos.find((p) => p.id === node.coverPhotoId);
+  if (!photo) return { ok: false, error: "Gruppen har ikke noe bilde å justere." };
+  const problem = cropProblem(crop);
+  if (problem) return { ok: false, error: problem };
+  await mutate(clubId, (d) => {
+    const i = d.photos.findIndex((p) => p.id === photo.id);
+    if (i >= 0) d.photos[i] = withCrop(d.photos[i], crop);
+    const n = d.nodes.find((x) => x.id === nodeId)!;
+    n.updatedAt = now;
+    n.updatedByUserId = user.id;
+    n.updatedNote = "Bildeutsnitt endret";
+    d.audit.unshift({ id: `audit-${Date.now().toString(36)}`, at: now, actorUserId: user.id, action: "editGroup", summary: `Justerte utsnittet på bildet for ${node.name}` });
   });
   refreshAll();
   return { ok: true };

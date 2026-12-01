@@ -47,6 +47,19 @@ export function expandSeries(series: TrainingSeries[], windowStart: string, wind
   return out;
 }
 
+/**
+ * The dated occurrences made again from the weekly sessions as they are now,
+ * so a session changed, added or removed in admin (Ukeplan in the group
+ * editor) is the same on every page. The window is the seed's: five weeks
+ * back and ten ahead of the day the seed was built. Occurrences are never
+ * stored (overrides.ts leaves them out); they always follow `db.series`.
+ */
+export function withOccurrences(db: Db): Db {
+  const own = db.activities.filter((a) => !a.seriesId);
+  db.activities = [...expandSeries(db.series, addDays(db.seededOn, -35), addDays(db.seededOn, 70)), ...own];
+  return db;
+}
+
 /** Oslo Sportsklubb — the multi-sport club. */
 function oskSeed(ctx: SeedCtx): Db {
   return {

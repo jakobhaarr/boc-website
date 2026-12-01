@@ -2,8 +2,9 @@ import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AdminHeader } from "@/components/admin/bits";
-import { GroupEditor, type HistoryRow } from "@/components/admin/group-editor";
-import { fullName, photoById } from "@/lib/content";
+import { GroupEditor, type DraftView, type HistoryRow, type SharedSession } from "@/components/admin/group-editor";
+import { weeklySessions } from "@/lib/activities";
+import { articlePhotoIds, fullName, photoById } from "@/lib/content";
 import { loadAdmin } from "@/lib/data/queries";
 import { relativeTime } from "@/lib/dates";
 import { FIRST_TRAINING_FIELDS, formValuesOf } from "@/lib/group-fields";
@@ -12,7 +13,8 @@ import { can } from "@/lib/access";
 import { isAdminOf, peopleInScope } from "@/lib/permissions";
 import { photographerOptions } from "@/lib/photo-meta";
 import { paceGuideOf } from "@/lib/rider-fit";
-import type { NodeKind } from "@/lib/types";
+import type { Db, NodeKind } from "@/lib/types";
+import { toWeeklyInput, WEEKDAYS } from "@/lib/weekly-edit";
 
 export const metadata = { title: "Rediger gruppe" };
 
@@ -24,6 +26,7 @@ const FIELD_NAMES: Record<string, string> = {
   joinInfo: "slik blir du med",
   firstTraining: "første trening",
   paceGuide: "fart og FTP",
+  weekly: "ukeplan",
   name: "navn",
   ageLabel: "aldersbeskrivelse",
   ageRange: "aldersgrenser",
@@ -54,6 +57,37 @@ export default async function EditGroupPage({ params }: { params: Promise<{ id: 
       summary: a.summary,
       fields: Object.keys(a.change!.fields).map((k) => FIELD_NAMES[k] ?? k),
     }));
+
+  // The group's own weekly sessions, ended ones too, so a period can be extended.
+  const weekly = db.series
+    .filter((x) => x.nodeId === node.id)
+    .sort((a, b) => a.weekday - b.weekday || a.start.localeCompare(b.start))
+    .map(toWeeklyInput);
+  const shared: SharedSession[] = weeklySessions(db.series, org, node.id, today)
+    .filter((x) => x.nodeId !== node.id)
+    .map((x) => {
+      const from = org.get(x.nodeId);
+      const venue = db.venues.find((v) => v.id === x.venueId)?.name;
+      return {
+        id: x.id,
+        text: `${WEEKDAYS[x.weekday - 1]} kl. ${x.start.replace(":", ".")}–${x.end.replace(":", ".")}${venue ? `, ${venue}` : ""}`,
+        from: from?.name ?? "",
+        editHref: from && can(user, org, from.id, "edit_group") && EDITABLE.includes(from.kind) ? `/admin/grupper/${from.id}` : undefined,
+      };
+    });
+  const draft: DraftView | undefined = node.draft && {
+    values: {
+      summary: node.draft.summary,
+      description: node.draft.description,
+      joinInfo: node.draft.joinInfo,
+      firstTraining: Object.fromEntries(FIRST_TRAINING_FIELDS.map((f) => [f.key, node.draft!.firstTraining[f.key] ?? ""])) as ReturnType<typeof formValuesOf>["firstTraining"],
+    },
+    guide: node.draft.paceGuide ?? null,
+    weekly: node.draft.weekly,
+    savedBy: node.draft.savedByUserId === user.id ? "deg" : (db.users.find((u) => u.id === node.draft!.savedByUserId)?.name ?? "en annen"),
+    savedWhen: relativeTime(node.draft.savedAt, now),
+  };
+  const cover = photoById(db, node.coverPhotoId);
 
   return (
     <div className="page pb-8">
@@ -103,6 +137,12 @@ export default async function EditGroupPage({ params }: { params: Promise<{ id: 
                 .sort((a, b) => a.name.localeCompare(b.name, "nb"))
             : undefined
         }
+        crop={cover && { photo: cover, uses: otherUses(db, cover.id, node.id) }}
+        weekly={weekly}
+        shared={shared}
+        venues={db.venues.map((v) => ({ id: v.id, name: v.name })).sort((a, b) => a.name.localeCompare(b.name, "nb"))}
+        today={today}
+        draft={draft}
         structure={
           node.parentId && isAdminOf(user, org, node.parentId)
             ? {
@@ -116,5 +156,18 @@ export default async function EditGroupPage({ params }: { params: Promise<{ id: 
         }
       />
     </div>
+  );
+}
+
+/** Other places on the site that show the picture, which a new crop changes too. */
+function otherUses(db: Db, photoId: string, nodeId: string): number {
+  const club = [db.club.heroPhotoId, db.club.joinPhotoId, db.club.joinPagePhotoId, db.club.youthPhotoId].filter((id) => id === photoId).length;
+  return (
+    club +
+    db.nodes.filter((n) => n.id !== nodeId && n.coverPhotoId === photoId).length +
+    db.venues.filter((v) => v.photoId === photoId).length +
+    db.people.filter((p) => p.portraitPhotoId === photoId || p.quotePhotoId === photoId).length +
+    db.routes.filter((r) => r.photoIds.includes(photoId)).length +
+    db.articles.filter((a) => articlePhotoIds(a).includes(photoId)).length
   );
 }

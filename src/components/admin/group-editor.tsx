@@ -1,10 +1,21 @@
 "use client";
 
 import { GroupLeader, type LeaderPerson } from "@/components/admin/group-leader";
-import { History } from "lucide-react";
+import { ArrowUpRight, History, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useMemo, useRef, useState, useTransition } from "react";
-import { chooseGroupPhoto, deleteGroupAction, removeGroupPhoto, restoreGroupVersion, setGroupPhoto, updateGroup, updateGroupStructure } from "@/app/actions";
+import { useEffect, useId, useMemo, useRef, useState, useTransition, type ReactNode } from "react";
+import {
+  chooseGroupPhoto,
+  deleteGroupAction,
+  deleteGroupDraft,
+  removeGroupPhoto,
+  restoreGroupVersion,
+  saveGroupDraft,
+  setGroupPhoto,
+  setGroupPhotoCrop,
+  updateGroup,
+  updateGroupStructure,
+} from "@/app/actions";
 import { PhotoField } from "@/components/admin/photo-field";
 import type { PhotographerOption } from "@/lib/photo-meta";
 import { DangerZone } from "@/components/admin/danger-zone";
@@ -12,11 +23,14 @@ import { Panel } from "@/components/admin/bits";
 import { announceChange } from "@/components/public/live-refresh";
 import { Button } from "@/components/ui/button";
 import { SaveBar } from "@/components/admin/save-bar";
-import { Field, Input, Textarea } from "@/components/ui/field";
+import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/field";
+import { Status } from "@/components/ui/primitives";
 import { cn } from "@/lib/cn";
 import { ABOUT_FIELDS, FIRST_TRAINING_FIELDS, checkText, type FirstTrainingKey, type GroupEdit, type StructureEdit, type TextField, NAME_MAX } from "@/lib/group-fields";
 import type { GroupImpact } from "@/lib/deletion";
 import { ftpText, longRideText, REFERENCE_WEIGHT_KG, type PaceGuide } from "@/lib/rider-fit";
+import type { Photo, WeeklySessionInput } from "@/lib/types";
+import { newWeeklyInput, sameWeekly, WEEKDAYS, WEEKLY_LIMITS, weeklyRowProblem } from "@/lib/weekly-edit";
 
 export interface HistoryRow {
   id: string;
@@ -52,7 +66,36 @@ const fromForm = (f: GuideForm): PaceGuide => ({
   soloSpeed: [num(f.soloSpeed[0]), num(f.soloSpeed[1])],
 });
 
-type Tab = "om" | "forste" | "fart" | "historikk" | "innstillinger";
+type Tab = "om" | "ukeplan" | "forste" | "fart" | "historikk" | "innstillinger";
+
+/** Everything the editor saves together: what is published, what a draft holds, and what the form shows. */
+interface Form {
+  values: Values;
+  guide: GuideForm | null;
+  weekly: WeeklySessionInput[];
+}
+
+const sameForm = (a: Form, b: Form) =>
+  JSON.stringify(a.values) === JSON.stringify(b.values) && JSON.stringify(a.guide) === JSON.stringify(b.guide) && sameWeekly(a.weekly, b.weekly);
+
+/** A saved draft as the editor gets it: the form it holds, and who saved it when, in words. */
+export interface DraftView {
+  values: Values;
+  guide: PaceGuide | null;
+  /** Left out when the draft does not change the weekly sessions. */
+  weekly?: WeeklySessionInput[];
+  savedBy: string;
+  savedWhen: string;
+}
+
+/** A session the group has from the level above, shown but edited there. */
+export interface SharedSession {
+  id: string;
+  text: string;
+  from: string;
+  /** The level's editor, for someone who may edit it. */
+  editHref?: string;
+}
 
 export interface StructureView extends StructureEdit {
   impact: GroupImpact;
@@ -75,12 +118,18 @@ export function GroupEditor({
   guide,
   history,
   photo,
+  crop,
   members,
   photographers,
   clubName,
   structure,
   leaders,
   leaderChoices,
+  weekly,
+  shared,
+  venues,
+  today,
+  draft: storedDraft,
 }: {
   group: { id: string; name: string; href: string };
   values: Values;
@@ -89,6 +138,8 @@ export function GroupEditor({
   history: HistoryRow[];
   /** The group's main photo, if it has one. */
   photo?: { src: string; alt: string };
+  /** The main photo as stored, for «Juster utsnitt», and how many other places show it. */
+  crop?: { photo: Photo; uses: number };
   /** Members who can be ticked as recognisable in a new photo. */
   members: { id: string; name: string; consent: "granted" | "declined" | "unknown"; other?: boolean }[];
   photographers: PhotographerOption[];
@@ -98,20 +149,38 @@ export function GroupEditor({
   /** The group's team leaders now, and everyone who can be chosen; only for those who manage its members. */
   leaders?: LeaderPerson[];
   leaderChoices?: LeaderPerson[];
+  /** The group's own weekly sessions, as published. */
+  weekly: WeeklySessionInput[];
+  /** Sessions from the level above that the group's page also shows. */
+  shared: SharedSession[];
+  venues: { id: string; name: string }[];
+  today: string;
+  /** A saved, unpublished draft, which the editor opens on. */
+  draft?: DraftView;
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [tab, setTab] = useState<Tab>("om");
-  // The last saved state: what "changed" is measured against.
-  const [saved, setSaved] = useState(values);
-  const [savedGuide, setSavedGuide] = useState<GuideForm | null>(guide ? toForm(guide) : null);
-  const [draft, setDraft] = useState(values);
-  const [guideDraft, setGuideDraft] = useState<GuideForm | null>(guide ? toForm(guide) : null);
+  const published: Form = { values, guide: guide ? toForm(guide) : null, weekly };
+  const fromDraft = (d: DraftView): Form => ({ values: d.values, guide: d.guide ? toForm(d.guide) : published.guide, weekly: d.weekly ?? weekly });
+  // What is published, and what is saved (the draft, or the published page when there is none): «changed» is measured against these.
+  const [live, setLive] = useState<Form>(published);
+  const [stored, setStored] = useState<{ form: Form; by: string; when: string } | null>(
+    storedDraft ? { form: fromDraft(storedDraft), by: storedDraft.savedBy, when: storedDraft.savedWhen } : null,
+  );
+  const [form, setForm] = useState<Form>(stored?.form ?? published);
+  const draft = form.values;
+  const guideDraft = form.guide;
+  const setDraft = (fn: (v: Values) => Values) => setForm((f) => ({ ...f, values: fn(f.values) }));
+  const setGuideDraft = (g: GuideForm) => setForm((f) => ({ ...f, guide: g }));
+  const setWeekly = (fn: (w: WeeklySessionInput[]) => WeeklySessionInput[]) => setForm((f) => ({ ...f, weekly: fn(f.weekly) }));
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  const [confirmDrop, setConfirmDrop] = useState(false);
 
   const tabs: { id: Tab; label: string }[] = [
     { id: "om", label: "Om gruppa" },
+    { id: "ukeplan", label: "Ukeplan" },
     { id: "forste", label: "Første trening" },
     ...(guideDraft ? [{ id: "fart" as const, label: "Fart og FTP" }] : []),
     { id: "historikk", label: "Historikk" },
@@ -119,40 +188,77 @@ export function GroupEditor({
   ];
 
   /* ── What changed ─────────────────────────────────────────────────── */
+  const saved = live.values;
+  const savedGuide = live.guide;
   const edit = useMemo(() => {
     const out: GroupEdit = {};
     for (const f of ABOUT_FIELDS) if (draft[f.key] !== saved[f.key]) out[f.key] = draft[f.key];
     const ft = FIRST_TRAINING_FIELDS.filter((f) => draft.firstTraining[f.key] !== saved.firstTraining[f.key]);
     if (ft.length) out.firstTraining = Object.fromEntries(FIRST_TRAINING_FIELDS.map((f) => [f.key, draft.firstTraining[f.key]]));
     if (guideDraft && savedGuide && JSON.stringify(guideDraft) !== JSON.stringify(savedGuide)) out.paceGuide = fromForm(guideDraft);
+    if (!sameWeekly(form.weekly, live.weekly)) out.weekly = form.weekly;
     return out;
-  }, [draft, saved, guideDraft, savedGuide]);
-  const dirty = Object.keys(edit).length > 0;
+  }, [draft, saved, guideDraft, savedGuide, form.weekly, live.weekly]);
+  // Publishing is possible when the form differs from the page, or when a draft is waiting (publishing it ends it).
+  const dirty = Object.keys(edit).length > 0 || !!stored;
+  const unsaved = !sameForm(form, stored?.form ?? live);
+  const weeklyError = form.weekly.map((r, i) => weeklyRowProblem(r, venues, i + 1)).find(Boolean) ?? null;
 
   // Leaving with unsaved changes asks first.
   useEffect(() => {
-    if (!dirty) return;
+    if (!unsaved) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  }, [unsaved]);
 
   const save = () =>
     start(async () => {
       setError(null);
       setDone(null);
+      if (weeklyError) return setError(weeklyError);
       const res = await updateGroup(group.id, edit);
       if (!res.ok) return setError(res.error);
-      setSaved(draft);
-      setSavedGuide(guideDraft);
-      setDone("Lagret. Endringen er synlig på nettsiden nå.");
+      // New weekly sessions got their ids on the server: the form takes them, so the next save changes them instead of adding them again.
+      const next = res.weekly ? { ...form, weekly: res.weekly } : form;
+      setLive(next);
+      setForm(next);
+      setStored(null);
+      setDone("Publisert. Endringen er synlig på nettsiden nå.");
       announceChange();
       router.refresh();
     });
 
+  const saveDraft = () =>
+    start(async () => {
+      setError(null);
+      setDone(null);
+      if (weeklyError) return setError(weeklyError);
+      const res = await saveGroupDraft(group.id, {
+        ...form.values,
+        ...(form.guide && { paceGuide: fromForm(form.guide) }),
+        ...(!sameWeekly(form.weekly, live.weekly) && { weekly: form.weekly }),
+      });
+      if (!res.ok) return setError(res.error);
+      setStored({ form, by: "deg", when: "nå nettopp" });
+      setDone("Utkastet er lagret. Ingenting er endret på nettsiden.");
+      router.refresh();
+    });
+
+  const dropDraft = () =>
+    start(async () => {
+      setError(null);
+      const res = await deleteGroupDraft(group.id);
+      if (!res.ok) return setError(res.error);
+      setStored(null);
+      setForm(live);
+      setConfirmDrop(false);
+      setDone("Utkastet er slettet. Skjemaet viser det som er publisert.");
+      router.refresh();
+    });
+
   const discard = () => {
-    setDraft(saved);
-    setGuideDraft(savedGuide);
+    setForm(stored?.form ?? live);
     setError(null);
   };
 
@@ -169,6 +275,41 @@ export function GroupEditor({
 
   return (
     <div>
+      {stored && (
+        <div role="status" className="mb-4 grid gap-3 rounded-lg bg-warning-surface px-4 py-3.5 sm:flex sm:items-center sm:justify-between">
+          <p className="t-small text-ink">
+            <span className="font-semibold">Upublisert utkast</span>, lagret av {stored.by} {stored.when}. Nettsiden viser fortsatt det som er publisert.
+          </p>
+          <div className="flex flex-col gap-2 sm:flex-row sm:shrink-0">
+            {confirmDrop ? (
+              <>
+                <Button size="sm" variant="danger" disabled={pending} onClick={dropDraft} className="max-sm:w-full">
+                  Ja, slett utkastet
+                </Button>
+                <Button size="sm" variant="secondary" onClick={() => setConfirmDrop(false)} className="max-sm:w-full">
+                  Avbryt
+                </Button>
+              </>
+            ) : (
+              <>
+                <a
+                  href={`${group.href}?utkast=1`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex h-9 items-center justify-center gap-1 rounded-md border border-line-strong bg-surface px-3 t-small font-medium text-ink hover:bg-sunken max-sm:w-full"
+                >
+                  Forhåndsvis
+                  <ArrowUpRight aria-hidden className="size-3.5" />
+                </a>
+                <Button size="sm" variant="secondary" disabled={pending || unsaved} onClick={() => setConfirmDrop(true)} className="max-sm:w-full">
+                  Slett utkastet
+                </Button>
+              </>
+            )}
+          </div>
+          {unsaved && <p className="t-meta text-ink-2 sm:basis-full">Du har endret noe siden utkastet ble lagret. Lagre utkastet på nytt for å forhåndsvise endringene.</p>}
+        </div>
+      )}
       <div
         role="tablist"
         aria-label="Deler av gruppen"
@@ -207,13 +348,17 @@ export function GroupEditor({
               }}
               onRemove={() => removeGroupPhoto(group.id)}
               onChoose={(photoId) => chooseGroupPhoto(group.id, photoId)}
+              crop={crop && { ...crop, onSave: (c) => setGroupPhotoCrop(group.id, c) }}
             />
+            <p className="-mt-1 t-small text-ink-3">Bilde og utsnitt lagres og vises med en gang. Det er bare tekstene og ukeplanen som kan lagres som utkast.</p>
             {leaders && leaderChoices && <GroupLeader groupId={group.id} groupName={group.name} leaders={leaders} people={leaderChoices} />}
             {ABOUT_FIELDS.map((f) => (
               <TextControl key={f.key} def={f} value={draft[f.key]} onChange={(v) => setDraft((d) => ({ ...d, [f.key]: v }))} optional={f.key === "joinInfo"} />
             ))}
           </>
         )}
+
+        {tab === "ukeplan" && <WeeklyTab rows={form.weekly} onChange={setWeekly} shared={shared} venues={venues} today={today} groupName={group.name} />}
 
         {tab === "forste" && (
           <>
@@ -240,7 +385,19 @@ export function GroupEditor({
         {tab === "innstillinger" && structure && <StructureTab group={group} structure={structure} />}
       </div>
 
-      {tab !== "innstillinger" && <SaveBar dirty={dirty} pending={pending} error={error} done={done} onSave={save} onDiscard={discard} href={group.href} />}
+      {tab !== "innstillinger" && (
+        <SaveBar
+          dirty={dirty}
+          pending={pending}
+          error={error}
+          done={done}
+          onSave={save}
+          onDiscard={discard}
+          href={group.href}
+          label={stored && !unsaved ? "Publiser utkastet" : "Publiser"}
+          draft={{ dirty: unsaved, onSave: saveDraft }}
+        />
+      )}
     </div>
   );
 }
@@ -527,5 +684,228 @@ function StructureTab({ group, structure }: { group: { id: string; name: string 
         }}
       />
     </>
+  );
+}
+
+/* ── Ukeplan: the group's weekly sessions ─────────────────────────────── */
+
+const clock = (t: string) => t.replace(":", ".");
+
+/** «Tirsdag kl. 18.00–19.30, Bekkestua» for a row's heading. */
+function rowSummary(r: WeeklySessionInput, venues: { id: string; name: string }[]) {
+  const place = [venues.find((v) => v.id === r.venueId)?.name, r.locationNote.trim()].filter(Boolean).join(", ");
+  return `${WEEKDAYS[r.weekday - 1] ?? "Ukedag"} kl. ${r.startApprox ? "ca. " : ""}${clock(r.start)}–${clock(r.end)}${place ? `, ${place}` : ""}`;
+}
+
+const dateText = (iso: string) => (iso ? new Date(`${iso}T12:00:00`).toLocaleDateString("nb-NO", { day: "numeric", month: "short", year: "numeric" }) : "");
+
+function WeeklyTab({
+  rows,
+  onChange,
+  shared,
+  venues,
+  today,
+  groupName,
+}: {
+  rows: WeeklySessionInput[];
+  onChange: (fn: (w: WeeklySessionInput[]) => WeeklySessionInput[]) => void;
+  shared: SharedSession[];
+  venues: { id: string; name: string }[];
+  today: string;
+  groupName: string;
+}) {
+  // The row that is open for editing, by position; a new row opens at once.
+  const [open, setOpen] = useState<number | null>(null);
+  const [confirm, setConfirm] = useState<number | null>(null);
+  const update = (i: number, patch: Partial<WeeklySessionInput>) => onChange((w) => w.map((r, j) => (j === i ? { ...r, ...patch } : r)));
+  const add = () => {
+    onChange((w) => [...w, newWeeklyInput(today)]);
+    setOpen(rows.length);
+  };
+  const remove = (i: number) => {
+    onChange((w) => w.filter((_, j) => j !== i));
+    setConfirm(null);
+    setOpen(null);
+  };
+
+  return (
+    <>
+      <p className="t-small text-ink-2">
+        Ukeplanen er de faste treningene som vises under «Faste treninger» på gruppesiden og i treningsoversikten under Aktiviteter. Avlysninger, påmelding og endringer for én dag
+        gjør dere i Spond, ikke her.
+      </p>
+
+      {rows.length === 0 ? (
+        <p className="rounded-lg border border-dashed border-line-strong px-4 py-6 text-center t-small text-ink-3">{groupName} har ingen egne faste treninger ennå.</p>
+      ) : (
+        <Panel title="Faste treninger">
+          <ul className="divide-y divide-line">
+            {rows.map((r, i) => {
+              const problem = weeklyRowProblem(r, venues);
+              const ended = !!r.to && r.to < today;
+              return (
+                <li key={r.id ?? `ny-${i}`} className="px-4 py-3.5 sm:px-5">
+                  <div className="flex items-start gap-3">
+                    <button type="button" onClick={() => setOpen(open === i ? null : i)} aria-expanded={open === i} className="min-w-0 flex-1 text-left">
+                      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <span className="t-label font-semibold text-ink">{rowSummary(r, venues)}</span>
+                        {!r.id && <Status tone="club">Ny</Status>}
+                        {ended && <Status>Avsluttet</Status>}
+                      </span>
+                      <span className="mt-0.5 block t-small text-ink-2">
+                        {r.title.trim() && r.title.trim() !== "Trening" ? `${r.title.trim()} · ` : ""}
+                        {dateText(r.from)} til {dateText(r.to)}
+                      </span>
+                      {problem && open !== i && <span className="mt-0.5 block t-small text-danger">{problem}</span>}
+                    </button>
+                    <Button size="sm" variant="ghost" onClick={() => setOpen(open === i ? null : i)}>
+                      {open === i ? "Lukk" : "Endre"}
+                    </Button>
+                  </div>
+                  {open === i && (
+                    <WeeklyRowForm
+                      row={r}
+                      venues={venues}
+                      problem={problem}
+                      onChange={(patch) => update(i, patch)}
+                      footer={
+                        confirm === i ? (
+                          <div className="flex flex-col gap-2 sm:flex-row">
+                            <Button size="sm" variant="danger" onClick={() => remove(i)} className="max-sm:w-full">
+                              Ja, fjern treningen
+                            </Button>
+                            <Button size="sm" variant="secondary" onClick={() => setConfirm(null)} className="max-sm:w-full">
+                              Avbryt
+                            </Button>
+                          </div>
+                        ) : (
+                          <Button size="sm" variant="secondary" onClick={() => setConfirm(i)} className="max-sm:w-full">
+                            <Trash2 aria-hidden />
+                            Fjern treningen
+                          </Button>
+                        )
+                      }
+                    />
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </Panel>
+      )}
+
+      <div>
+        <Button variant="secondary" onClick={add} disabled={rows.length >= WEEKLY_LIMITS.rows} className="max-sm:w-full">
+          <Plus aria-hidden />
+          Legg til fast trening
+        </Button>
+      </div>
+
+      {shared.length > 0 && (
+        <Panel title="Fra nivået over">
+          <ul className="divide-y divide-line">
+            {shared.map((s) => (
+              <li key={s.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3.5 sm:px-5">
+                <span className="min-w-0 flex-1">
+                  <span className="block t-label text-ink">{s.text}</span>
+                  <span className="mt-0.5 block t-small text-ink-3">Felles for {s.from}. Vises også på denne gruppens side.</span>
+                </span>
+                {s.editHref && (
+                  <a href={s.editHref} className="t-small font-medium text-ink-2 underline underline-offset-2 hover:text-ink">
+                    Rediger under {s.from}
+                  </a>
+                )}
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
+    </>
+  );
+}
+
+function WeeklyRowForm({
+  row,
+  venues,
+  problem,
+  onChange,
+  footer,
+}: {
+  row: WeeklySessionInput;
+  venues: { id: string; name: string }[];
+  problem: string | null;
+  onChange: (patch: Partial<WeeklySessionInput>) => void;
+  footer: ReactNode;
+}) {
+  const id = useId();
+  return (
+    <div className="mt-4 grid gap-4 border-t border-line pt-4">
+      <Field label="Ukedag" htmlFor={`${id}-day`}>
+        <Select id={`${id}-day`} value={row.weekday} onChange={(e) => onChange({ weekday: Number(e.target.value) })}>
+          {WEEKDAYS.map((d, i) => (
+            <option key={d} value={i + 1}>
+              {d}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="Start" htmlFor={`${id}-start`}>
+          <Input id={`${id}-start`} type="time" value={row.start} onChange={(e) => onChange({ start: e.target.value })} className="tnum" />
+        </Field>
+        <Field label="Slutt" htmlFor={`${id}-end`}>
+          <Input id={`${id}-end`} type="time" value={row.end} onChange={(e) => onChange({ end: e.target.value })} className="tnum" />
+        </Field>
+      </div>
+      <Checkbox
+        checked={row.startApprox}
+        onChange={(e) => onChange({ startApprox: e.target.checked })}
+        label="Starttiden er omtrentlig"
+        description="Den nøyaktige tiden avtales i Spond hver uke. Siden viser «ca.» foran klokkeslettet."
+      />
+      <Field label="Arena" htmlFor={`${id}-venue`} hint="Velg «Ingen arena» for treninger på nett, som Zwift, eller steder klubben bare låner.">
+        <Select id={`${id}-venue`} value={row.venueId} onChange={(e) => onChange({ venueId: e.target.value })}>
+          <option value="">Ingen arena</option>
+          {venues.map((v) => (
+            <option key={v.id} value={v.id}>
+              {v.name}
+            </option>
+          ))}
+        </Select>
+      </Field>
+      <Field label="Sted" htmlFor={`${id}-place`} optional hint="Hvor på arenaen, eller stedet når det ikke er en arena. For eksempel «parkeringsplassen ved hovedinngangen».">
+        <Input id={`${id}-place`} value={row.locationNote} maxLength={WEEKLY_LIMITS.locationNote + 20} onChange={(e) => onChange({ locationNote: e.target.value })} />
+      </Field>
+      <Field label="Navn på treningen" htmlFor={`${id}-title`} hint="«Trening» vises ikke. Skriv noe annet, som «Intervaller» eller «Teknikk», så står det ved treningen på siden.">
+        <Input id={`${id}-title`} value={row.title} onChange={(e) => onChange({ title: e.target.value })} />
+      </Field>
+      <Field label="Merknad" htmlFor={`${id}-note`} optional hint="Vises i treningsoversikten. For eksempel «Som regel 9, 9.30 eller 10».">
+        <Input id={`${id}-note`} value={row.note} onChange={(e) => onChange({ note: e.target.value })} />
+      </Field>
+      <fieldset className="grid gap-1.5">
+        <legend className="t-label text-ink">Periode</legend>
+        <div className="mt-1.5 grid grid-cols-2 gap-3">
+          <div className="grid gap-1">
+            <label htmlFor={`${id}-from`} className="t-small text-ink-2">
+              Fra
+            </label>
+            <Input id={`${id}-from`} type="date" value={row.from} onChange={(e) => onChange({ from: e.target.value })} className="tnum" />
+          </div>
+          <div className="grid gap-1">
+            <label htmlFor={`${id}-to`} className="t-small text-ink-2">
+              Til
+            </label>
+            <Input id={`${id}-to`} type="date" value={row.to} onChange={(e) => onChange({ to: e.target.value })} className="tnum" />
+          </div>
+        </div>
+        <p className="t-small text-ink-3">Treningen vises på siden til og med til-datoen. Etter det står den som avsluttet her.</p>
+      </fieldset>
+      {problem && (
+        <p role="alert" className="t-small text-danger">
+          {problem}
+        </p>
+      )}
+      <div>{footer}</div>
+    </div>
   );
 }
