@@ -1,19 +1,23 @@
 "use client";
 
-import { Images, ImagePlus, Trash2 } from "lucide-react";
+import { Crop, Images, ImagePlus, Trash2 } from "lucide-react";
 import { useEffect, useId, useRef, useState, useTransition } from "react";
 import { CensorEditor } from "@/components/admin/censor-editor";
 import { censorDataUrl, type CensorRegion } from "@/components/admin/censor-image";
 import { ConsentGate } from "@/components/admin/consent-gate";
 import { PeopleTagger, type TaggablePerson } from "@/components/admin/people-tagger";
+import { PhotoCropDialog } from "@/components/admin/photo-crop-dialog";
 import { PhotoLibraryPicker } from "@/components/admin/photo-library-picker";
+import { Photo } from "@/components/public/photo";
 import { PhotographerPicker } from "@/components/admin/photographer-picker";
 import { prepareImage, UPLOAD_BYTES } from "@/components/admin/prepare-image";
 import { announceChange } from "@/components/public/live-refresh";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/field";
 import { cn } from "@/lib/cn";
+import type { PhotoCrop } from "@/lib/photo-crop";
 import { parseChoice, type PhotographerOption } from "@/lib/photo-meta";
+import type { Photo as PhotoRecord } from "@/lib/types";
 
 const MAX_SIDE = 1800;
 
@@ -38,7 +42,10 @@ export function PhotoField({
   onChoose,
   onUploaded,
   whole,
+  crop,
 }: {
+  /** «Juster utsnitt»: the current picture as stored, how many other places show it, and how to save a new crop. */
+  crop?: { photo: PhotoRecord; uses: number; onSave: (crop: PhotoCrop) => Promise<{ ok: true } | { ok: false; error: string }> };
   /** Show the preview whole, in the picture's own shape, as an article shows it; otherwise in the 16:9 crop of a group's or a venue's page. */
   whole?: boolean;
   label: string;
@@ -58,6 +65,7 @@ export function PhotoField({
   onChoose?: (photoId: string) => Promise<{ ok: true } | { ok: false; error: string }>;
 }) {
   const [library, setLibrary] = useState(false);
+  const [cropping, setCropping] = useState(false);
   const [pending, start] = useTransition();
   const input = useRef<HTMLInputElement>(null);
   const [chosen, setChosen] = useState<{ file: File; preview: string } | null>(null);
@@ -154,7 +162,10 @@ export function PhotoField({
     <div className="grid gap-3">
       <p className="t-label text-ink">{label}</p>
       <div className={cn("overflow-hidden rounded-lg border border-line bg-sunken", !(chosen?.preview ?? current?.src) && "grid aspect-[16/9] place-items-center")}>
-        {chosen?.preview || current?.src ? (
+        {!chosen && crop && current ? (
+          // The stored picture in the site's own frame, so the crop shows as on the page.
+          <Photo photo={crop.photo} ratio={16 / 9} sizes="(min-width: 768px) 44rem, 100vw" />
+        ) : chosen?.preview || current?.src ? (
           // A plain img: the preview is a local file, and the stored one may be a data address.
           // eslint-disable-next-line @next/next/no-img-element
           <img
@@ -170,11 +181,17 @@ export function PhotoField({
       <input ref={input} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" id={`${altId}-file`} onChange={(e) => choose(e.target.files?.[0])} />
 
       {!chosen ? (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap max-sm:*:w-full">
           <Button variant="secondary" size="sm" disabled={pending} onClick={() => input.current?.click()}>
             <ImagePlus aria-hidden />
             {current ? "Bytt bilde" : "Last opp bilde"}
           </Button>
+          {crop && current && (
+            <Button variant="secondary" size="sm" disabled={pending} onClick={() => setCropping(true)}>
+              <Crop aria-hidden />
+              Juster utsnitt
+            </Button>
+          )}
           {onChoose && (
             <Button variant="secondary" size="sm" disabled={pending} onClick={() => setLibrary(true)}>
               <Images aria-hidden />
@@ -264,6 +281,22 @@ export function PhotoField({
         <p role="alert" className="t-small text-danger">
           {error}
         </p>
+      )}
+      {crop && cropping && (
+        <PhotoCropDialog
+          open
+          onClose={() => setCropping(false)}
+          photo={crop.photo}
+          uses={crop.uses}
+          onSave={async (c) => {
+            const res = await crop.onSave(c);
+            if (res.ok) {
+              announceChange();
+              window.location.reload();
+            }
+            return res;
+          }}
+        />
       )}
       {onChoose && (
         <PhotoLibraryPicker

@@ -608,6 +608,43 @@ export interface OrgNode {
   updatedAt: LocalDateTime;
   updatedNote?: string;
   updatedByUserId?: string;
+  /**
+   * Changes saved in the group editor but not published («Lagre utkast»). Never shown on the public site; the
+   * editor opens on it, and the group's page shows it only to its admins, with `?utkast=1`. Publishing or deleting
+   * the draft removes it.
+   */
+  draft?: GroupDraft;
+}
+
+/**
+ * A group's unpublished edit: the editor's whole form as it was when saved, so it can be picked up later on any
+ * device and by the group's other admins. The texts are the group's own (never inherited ones); `weekly` is the
+ * group's own weekly sessions (lib/weekly-edit.ts), left out when the draft does not change them.
+ */
+export interface GroupDraft {
+  summary: string;
+  description: string;
+  joinInfo: string;
+  firstTraining: Partial<Record<keyof FirstTrainingFacts, string>>;
+  paceGuide?: OrgNode["paceGuide"];
+  weekly?: WeeklySessionInput[];
+  savedAt: LocalDateTime;
+  savedByUserId: string;
+}
+
+/** One weekly session as the group editor sends it (Ukeplan). `id` is a session the group already has; a new one has none. */
+export interface WeeklySessionInput {
+  id?: string;
+  title: string;
+  weekday: number;
+  start: ClockTime;
+  end: ClockTime;
+  startApprox: boolean;
+  venueId: string;
+  locationNote: string;
+  note: string;
+  from: ISODate;
+  to: ISODate;
 }
 
 export interface Venue {

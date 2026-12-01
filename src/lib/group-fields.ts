@@ -1,5 +1,5 @@
 import type { PaceGuide } from "./rider-fit";
-import type { FirstTrainingFacts, OrgNode } from "./types";
+import type { FirstTrainingFacts, OrgNode, WeeklySessionInput } from "./types";
 
 /**
  * The fields a group's admin edits, as fixed fields with a length limit and a
@@ -78,6 +78,8 @@ export interface GroupEdit {
   joinInfo?: string;
   firstTraining?: Partial<Record<FirstTrainingKey, string>>;
   paceGuide?: PaceGuide;
+  /** The group's own weekly sessions, the whole list (lib/weekly-edit.ts). Checked by the server against the sessions it has. */
+  weekly?: WeeklySessionInput[];
 }
 
 export const EDITABLE_KEYS = ["summary", "description", "joinInfo", "firstTraining", "paceGuide"] as const;

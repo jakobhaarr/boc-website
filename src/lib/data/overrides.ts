@@ -1,4 +1,5 @@
 import type { Db } from "@/lib/types";
+import { withOccurrences } from "./seed";
 
 /**
  * What admin has changed, as the difference from the seed in the code.
@@ -63,14 +64,17 @@ function patchOf(before: Record<string, unknown>, now: Record<string, unknown>):
   return patch;
 }
 
+/** A collection's records as stored: a weekly session's dated occurrences are left out, since they are made from `series` (withOccurrences). */
+const records = (db: Db, key: Collection) => (key === "activities" ? db.activities.filter((a) => !a.seriesId) : (db[key] as { id: string }[]));
+
 export function diffFromSeed(seed: Db, db: Db): Overrides {
   const out: Overrides = { collections: {} };
   if (!same(seed.club, db.club)) out.club = db.club;
   // The log is admin's own; keep the latest entries only.
   if (!same(seed.audit, db.audit)) out.audit = db.audit.slice(0, 300);
   for (const key of COLLECTIONS) {
-    const before = new Map((seed[key] as { id: string }[]).map((x) => [x.id, x]));
-    const now = db[key] as { id: string }[];
+    const before = new Map(records(seed, key).map((x) => [x.id, x]));
+    const now = records(db, key);
     const upsert: Record<string, unknown> = {};
     for (const item of now) {
       const seeded = before.get(item.id);
@@ -110,7 +114,7 @@ export function applyOverrides(seed: Db, overrides: Overrides): Db {
     (db as unknown as Record<Collection, unknown[]>)[key] = merged;
   }
   for (const photo of db.photos) if (!photo.background && seededBackground.has(photo.id)) photo.background = seededBackground.get(photo.id);
-  return fixParticipantWording(pruneDangling(db));
+  return withOccurrences(fixParticipantWording(pruneDangling(db)));
 }
 
 /**

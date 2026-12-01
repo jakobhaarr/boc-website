@@ -54,6 +54,7 @@ export default async function GroupsPage() {
         <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
           <span className="text-[16px] font-semibold tracking-[-0.01em] text-ink">{n.name}</span>
           {n.ageLabel && <Status>{n.ageLabel}</Status>}
+          {n.draft && <Status tone="warning">Upublisert utkast</Status>}
         </span>
         <span className="mt-1 line-clamp-2 block t-small text-ink-2">{n.summary || "Ingen kort beskrivelse ennå."}</span>
         <span className="mt-1 block t-meta text-ink-3">{changed(n)}</span>
