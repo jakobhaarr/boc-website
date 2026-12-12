@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { honoraryMembers } from "@/lib/honorary-members";
 import { Guides } from "@/components/ui/guides";
+import { CONTRIBUTE_HREF, hasContributePage } from "@/lib/contribute";
 import type { Club } from "@/lib/types";
 import { CookieChoiceButton } from "./analytics-consent";
 import { ClubCrest } from "./crest";
@@ -67,6 +68,8 @@ export function SiteFooter({
                 ["/nyheter", "Nyheter"],
                 ["/bli-med", "Bli medlem"],
                 ["/om-klubben", "Om klubben"],
+                // From Club.contribute, which follows the code like the information pages, so a stored club copy cannot hide it.
+                ...(hasContributePage(club) ? [[CONTRIBUTE_HREF, "Sånn kan du bidra"]] : []),
                 ...(club.footerLinks ?? []).map((l) => [l.href, l.label]),
                 // Set here, not in the club's data: a club saved from admin carries its own copy of footerLinks, which would hide a link added to the seed later.
                 ...(club.id === "boc" && !(club.footerLinks ?? []).some((l) => l.href === "/presentasjoner") ? [["/presentasjoner", "Presentasjoner"]] : []),

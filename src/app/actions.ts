@@ -10,6 +10,7 @@ import { getDb, mutate, resetDb } from "@/lib/data/store";
 import { persistent, removeUpload, signUpload, uploadedFile, uploadPortrait } from "@/lib/data/supabase";
 import { isVideoPathFor, isVideoType, referencedVideos, unreferencedVideos, videoPath, videoProblem } from "@/lib/article-video";
 import { validateMembershipEdit, type MembershipEdit } from "@/lib/membership-edit";
+import { normalizeVippsNumber } from "@/lib/contribute";
 import { inLibrary, libraryPhotos, type LibraryPhoto } from "@/lib/photo-library";
 import { createOrg, type Org } from "@/lib/org";
 import {
@@ -2807,6 +2808,33 @@ export async function saveMembership(input: MembershipEdit): Promise<QuoteResult
   await mutate(clubId, (d) => {
     d.club.membership = edit;
     d.audit.unshift({ id: `audit-${Date.now().toString(36)}`, at: now, actorUserId: user.id, action: "editMembership", summary: "Endret medlemskap og priser" });
+  });
+  refreshAll();
+  return { ok: true };
+}
+
+/* ─── Sånn kan du bidra ─────────────────────────────────────────────────── */
+
+/**
+ * The club's Vippsnummer for Vipps' Tæpp for laget (Club.vippsNumber), shown on «Sånn kan du bidra» with a button that copies
+ * it. Whoever may change the club's settings sets it; an empty field takes it away, and the page then says to find the club
+ * in Vipps. Checked by `normalizeVippsNumber` (digits only), here as on the form.
+ */
+export async function saveVippsNumber(input: string): Promise<QuoteResult> {
+  const { clubId, user, now } = await context();
+  if (!canChangeClubSettings(user)) return { ok: false, error: "Bare klubbadministrator kan sette Vippsnummeret." };
+  const checked = normalizeVippsNumber(input);
+  if (!checked.ok) return checked;
+  await mutate(clubId, (d) => {
+    if (checked.value) d.club.vippsNumber = checked.value;
+    else delete d.club.vippsNumber;
+    d.audit.unshift({
+      id: `audit-${Date.now().toString(36)}`,
+      at: now,
+      actorUserId: user.id,
+      action: "editVippsNumber",
+      summary: checked.value ? `Satte Vippsnummeret for Tæpp for laget til ${checked.value}` : "Fjernet Vippsnummeret for Tæpp for laget",
+    });
   });
   refreshAll();
   return { ok: true };

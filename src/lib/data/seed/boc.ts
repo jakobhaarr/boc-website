@@ -516,8 +516,8 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
           ),
           h("Penger"),
           p(
-            "Du kan støtte klubben uten at det koster deg noe, gjennom Grasrotandelen når du spiller hos Norsk Tipping. Les mer under ",
-            a("Om klubben", "/om-klubben#grasrotandelen"),
+            "Er du kunde hos Norsk Tipping eller betaler med Vipps i butikken, kan du støtte klubben uten at det koster deg noe ekstra, med Grasrotandelen og Tæpp for laget. Se ",
+            a("Sånn kan du bidra", "/om-klubben/bidra"),
             ". Har du eller bedriften din lyst til å støtte parken på andre måter, ta kontakt med styret.",
           ),
           h("Ideer og kompetanse"),
@@ -847,6 +847,99 @@ const velodromParticipation: NonNullable<OrgNode["participation"]> = {
   source: { kind: "spond", label: "Åpne BOC Velodrom i Spond", url: VELODROM_SPOND },
 };
 
+/**
+ * «Sånn kan du bidra» (/om-klubben/bidra), agreed with Christian Adriaenssens and Anders Anker-Rasch in December 2026. Two
+ * schemes for now. Dugnader at Tyrifjorden Rundt, Genus Open in terrain and BMX, coaches, team managers and other
+ * volunteer work are to come as more ways once the needs are settled; each is one more entry in `ways` (ContributeWay).
+ *
+ * Checked against the bodies' own pages on 12 December 2026:
+ * - Norsk Tipping: the recipient page `grasrotandelen/mottaker/984061501` is the club's («BÆRUM OG OMEGN CYKLEKLUBB»,
+ *   Org.nr 984061501) and has the button «Sett som grasrotmottaker»; «inntil 7 %» of what a player plays for goes to the
+ *   chosen recipient, prizes are not affected and it costs nothing extra (norsk-tipping.no/grasrotandelen and
+ *   /om-grasrotandelen). Age limit 18.
+ * - Vipps (vipps.no/tæppforlaget, with its terms on the same page, #vilkar): one lot per contactless payment of 5 kr or more
+ *   after choosing the Vippsnummer, three organisations drawn each month with 20 000 kr each, free, 18 and over and a VIP
+ *   member, the choice stands until changed, and «Organisasjonen får ikke vite hvem som støtter den eller hva du kjøper»
+ *   (terms, point 11). Vipps documents no link that opens Tæpp for laget or picks a Vippsnummer, so the page links to Vipps'
+ *   own guide and gives the steps. The club's Vippsnummer is `Club.vippsNumber`, set in admin.
+ */
+const NT_RECIPIENT = "https://www.norsk-tipping.no/grasrotandelen/mottaker/984061501";
+const VIPPS_TAEPP = "https://vipps.no/t%C3%A6ppforlaget";
+
+const CONTRIBUTE: NonNullable<Club["contribute"]> = {
+  description: "Slik kan du støtte Bærum og Omegn Cykleklubb uten at det koster deg noe ekstra: med Grasrotandelen hos Norsk Tipping og Tæpp for laget i Vipps.",
+  lead: [
+    "BOC er bygget på fellesskap, frivillighet og sykkelglede. Det finnes mange måter å bidra til klubben på, også uten at det koster deg noe ekstra.",
+    "Enten du er medlem, forelder eller bare ønsker å støtte sykkelmiljøet i Bærum, kan små bidrag gjøre en stor forskjell.",
+  ],
+  teaser: {
+    title: "Vil du bidra til klubben?",
+    text: "Det finnes flere måter å støtte BOC på. Se hvordan du kan bidra gjennom blant annet Grasrotandelen og Vipps.",
+    action: "Se hvordan du kan bidra",
+  },
+  ways: [
+    {
+      id: "grasrotandelen",
+      name: "Grasrotandelen",
+      summary: "For deg som allerede er kunde hos Norsk Tipping.",
+      eyebrow: "Norsk Tipping",
+      logo: { src: "/logos/norsk-tipping.svg", alt: "Norsk Tipping", width: 120, height: 28 },
+      title: "Støtt BOC med Grasrotandelen",
+      text: [
+        "Er du allerede kunde hos Norsk Tipping? Ved å velge Bærum og Omegn Cykleklubb som grasrotmottaker kan du bidra til klubbens aktiviteter uten at det koster deg noe ekstra eller påvirker premien din.",
+        "Norsk Tipping gir da inntil 7 % av det du spiller for videre til klubben.",
+      ],
+      live: "grasrotandelen",
+      steps: [
+        { text: "Åpne Norsk Tipping." },
+        { text: "Finn Grasrotandelen." },
+        { text: "Søk etter Bærum og Omegn Cykleklubb eller organisasjonsnummer {nummer}.", number: "orgNumber" },
+        { text: "Velg BOC som din grasrotmottaker." },
+      ],
+      action: { label: "Velg BOC som grasrotmottaker", href: NT_RECIPIENT },
+      links: [{ label: "Om Grasrotandelen hos Norsk Tipping", href: "https://www.norsk-tipping.no/grasrotandelen/om-grasrotandelen" }],
+      note: "For deg som allerede er kunde hos Norsk Tipping. Aldersgrensen er 18 år, og du velger mottaker hos Norsk Tipping.",
+    },
+    {
+      id: "taepp-for-laget",
+      name: "Tæpp for laget",
+      summary: "For deg som betaler med Vipps i butikken.",
+      eyebrow: "Vipps",
+      // Vipps' wordmark from the header of vipps.no/tæppforlaget-maler (12 December 2026), in Vipps' orange (#FF5B24, its ground there).
+      logo: { src: "/logos/vipps.svg", alt: "Vipps", width: 107, height: 28 },
+      title: "Tæpp for BOC med Vipps",
+      text: [
+        "Bruker du Vipps til kontaktløs betaling i butikken? Da kan du gi BOC et lodd i Vipps sin månedlige trekning hver gang du tæpper med Vipps for minst 5 kroner.",
+        "Hver måned trekker Vipps tre organisasjoner som får 20 000 kroner hver. Det koster ingenting ekstra å delta, og du trenger bare å velge klubben én gang.",
+      ],
+      figures: [
+        { value: "1 lodd", label: "til BOC for hvert tæpp på minst 5 kr" },
+        { value: "3 × 20 000 kr", label: "trekkes ut blant organisasjonene hver måned" },
+      ],
+      // Steps 3 and 4 drawn in the app, after the site owner's screenshots of it (12 December 2026).
+      illustration: "taepp-for-laget",
+      steps: [
+        { text: "Åpne Vipps-appen." },
+        { text: "Gå til VIP-området og aktiver VIP dersom du ikke allerede er medlem." },
+        { text: "Velg «Tæpp for laget»." },
+        // The app's search field says «Søk på navn eller nummer».
+        {
+          text: "Søk etter Bærum og Omegn Cykleklubb eller Vippsnummer {nummer}, og velg klubben.",
+          number: "vippsNumber",
+          withoutNumber: "Finn og velg Vippsnummeret til Bærum og Omegn Cykleklubb.",
+        },
+        { text: "Fortsett å betale som normalt." },
+      ],
+      action: { label: "Til Vipps-veiledningen", href: VIPPS_TAEPP },
+      links: [
+        { label: "Vilkår for Tæpp for laget", href: `${VIPPS_TAEPP}#vilkar` },
+        { label: "Personvernerklæringen til Vipps", href: "https://vipps.no/personvern" },
+      ],
+      note: "Deltakelse er frivillig, krever medlemskap i Vipps VIP og har en aldersgrense på 18 år. Vipps behandler opplysninger om deltakelsen din. BOC får ikke informasjon om hvem som støtter klubben eller hva du kjøper.",
+    },
+  ],
+};
+
 const club = (): Club => ({
   id: "boc",
   name: "Bærum og Omegn Cykleklubb",
@@ -1122,6 +1215,11 @@ const club = (): Club => ({
   grasrotandelenOrgNumber: "984061501",
   // From Norsk Tipping's recipient page, 6 October 2026: 15 695 kr generated so far in 2026, 44 givers.
   grasrotandelenStats: { year: 2026, amountNok: 15695, givers: 44, asOf: "2026-10-06" },
+  // The club's Vippsnummer as Vipps itself lists it: the search in Tæpp for laget («Finn din favoritt») gives «Bærum og Omegn
+  // Cykleklubb, #32458» (the site owner's screenshots of the Vipps app, 12 December 2026). A club administrator can change it
+  // under Innstillinger.
+  vippsNumber: "32458",
+  contribute: CONTRIBUTE,
   pages: CLUB_PAGES,
   footerLinks: [
     { label: "Medlemsfordeler", href: `/nyheter/${BOC_BENEFITS_SLUG}` },

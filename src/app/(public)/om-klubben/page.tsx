@@ -5,7 +5,7 @@ import pedalposten from "@/components/assets/pedalposten-web.jpg";
 import { AnnualMeetingsSection } from "@/components/public/annual-meetings";
 import { BrandTeaser } from "@/components/public/brand-teaser";
 import { BylawsSection } from "@/components/public/bylaws";
-import { Grasrotandelen } from "@/components/public/grasrotandelen";
+import { ContributeTeaser } from "@/components/public/contribute";
 import { VenueList } from "@/components/public/venue-list";
 import { ContactPerson } from "@/components/public/people";
 import { Photo } from "@/components/public/photo";
@@ -17,7 +17,7 @@ import { Breadcrumb, TextLink } from "@/components/ui/primitives";
 import { fullName, membershipTitle, photoById, portraitOf, yearsInDecades } from "@/lib/content";
 import { loadSite } from "@/lib/data/queries";
 import { formatSpan, nextEdition } from "@/lib/club-year";
-import { grasrotStats } from "@/lib/grasrotandelen";
+import { CONTRIBUTE_HREF, hasContributePage } from "@/lib/contribute";
 import { ageBands } from "@/lib/finder";
 
 export const metadata: Metadata = { title: "Om klubben" };
@@ -25,7 +25,6 @@ export const metadata: Metadata = { title: "Om klubben" };
 export default async function AboutPage() {
   const { db, org, singleSport, today } = await loadSite();
   const { club } = db;
-  const grasrot = await grasrotStats(club.grasrotandelenOrgNumber, club.grasrotandelenStats, today);
   const photo = photoById(db, "ph-huddle");
   const groups = org.nodes.filter((n) => n.kind !== "club" && org.isLeaf(n.id));
   const venues = db.venues.filter((v) => v.id !== "klubbhuset");
@@ -339,27 +338,8 @@ export default async function AboutPage() {
         </Section>
       )}
 
-      {club.grasrotandelenOrgNumber && (
-        <Section id="grasrotandelen" labelledBy="grasrot-tittel" rule="top" className="scroll-mt-[var(--header-h)] py-20 lg:py-28">
-          <div className="page grid-page gap-y-10">
-            <div className="col-span-4 md:col-span-8 lg:col-span-3">
-              <p className="t-eyebrow">Støtt klubben</p>
-              <h2 id="grasrot-tittel" className="mt-3 t-h2">
-                Grasrotandelen
-              </h2>
-              <p className="mt-4 max-w-[36ch] t-small text-ink-2">
-                Spiller du hos Norsk Tipping, kan du gi en andel av innsatsen til klubben – uten at det koster deg noe. Pengene går rett til aktivitet for barn og ungdom.
-              </p>
-              <p className="mt-3 t-small text-ink-3">
-                Organisasjonsnummer <span className="tnum text-ink">{club.orgNumber}</span>
-              </p>
-            </div>
-            <div className="col-span-4 md:col-span-8 lg:col-span-9 lg:col-start-4">
-              <Grasrotandelen orgNumber={club.grasrotandelenOrgNumber} clubName={club.shortName} stats={grasrot} />
-            </div>
-          </div>
-        </Section>
-      )}
+      {/* The ways to support the club have a page of their own (/om-klubben/bidra), the one place that explains them. */}
+      {club.contribute && hasContributePage(club) && <ContributeTeaser teaser={club.contribute.teaser} href={CONTRIBUTE_HREF} />}
 
       {/* The club's information pages (Club.pages), one card each: what it is, and a way in. */}
       {club.pages && club.pages.length > 0 && (

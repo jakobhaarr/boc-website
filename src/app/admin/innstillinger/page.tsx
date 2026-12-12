@@ -2,6 +2,8 @@ import { redirect } from "next/navigation";
 import bocIcon from "@/components/assets/boc-logo.jpeg";
 import { AdminHeader, Panel } from "@/components/admin/bits";
 import { ThemePicker } from "@/components/admin/theme-picker";
+import { VippsNumberForm } from "@/components/admin/vipps-number-form";
+import { usesVippsNumber } from "@/lib/contribute";
 import { Status } from "@/components/ui/primitives";
 import { loadAdmin } from "@/lib/data/queries";
 import { canChangeClubSettings } from "@/lib/permissions";
@@ -66,6 +68,11 @@ export default async function SettingsPage() {
               ))}
             </dl>
           </Panel>
+          {usesVippsNumber(club) && (
+            <Panel id="bidra" title="Sånn kan du bidra">
+              <VippsNumberForm initial={club.vippsNumber} />
+            </Panel>
+          )}
           <Panel id="personvern" title="Personvern">
             <div className="space-y-2 px-4 py-4 t-small text-ink-2 sm:px-5">
               <p>Personer uten registrert fotosamtykke kan merkes, men lagleder får en påminnelse.</p>

@@ -1,4 +1,5 @@
 import { articleHref, publishedArticles } from "./content";
+import { CONTRIBUTE_HREF, contributeWays, hasContributePage } from "./contribute";
 import { formatDateFull } from "./dates";
 import { formatSpan } from "./club-year";
 import { trailLabel } from "./org";
@@ -36,6 +37,18 @@ export function buildSearchIndex(db: Db, org: Org, { hasYouth }: { hasYouth: boo
     ...(hasYouth ? [{ id: "barn-og-ungdom", category: "Sider" as const, title: "Barn og ungdom", href: "/barn-og-ungdom" }] : []),
     { id: "nyheter", category: "Sider", title: "Nyheter", href: "/nyheter" },
     { id: "om-klubben", category: "Sider", title: "Om klubben", href: "/om-klubben" },
+    // The ways and whose schemes they are, so «grasrot» or «vipps» finds the page.
+    ...(hasContributePage(db.club)
+      ? [
+          {
+            id: "bidra",
+            category: "Sider" as const,
+            title: "Sånn kan du bidra",
+            subtitle: [contributeWays(db.club).map((w) => w.name), [...new Set(contributeWays(db.club).map((w) => w.eyebrow))]].map((l) => l.join(", ")).join(" · "),
+            href: CONTRIBUTE_HREF,
+          },
+        ]
+      : []),
     { id: "styret", category: "Sider", title: "Styret", href: "/styret" },
     { id: "bli-med", category: "Sider", title: "Bli medlem", href: "/bli-med" },
     { id: "personvern", category: "Sider", title: "Personvernerklæring", href: "/personvern" },

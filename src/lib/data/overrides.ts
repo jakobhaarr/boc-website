@@ -133,6 +133,9 @@ function withoutRetiredExamples(seed: Db["club"], stored: Db["club"]): Db["club"
   const club = {
     ...stored,
     ...(seed.pages && { pages: seed.pages }),
+    // «Sånn kan du bidra» follows the code; its one field edited in admin, the Vippsnummer, is kept as stored.
+    ...(seed.contribute && { contribute: seed.contribute }),
+    ...(stored.vippsNumber === undefined && seed.vippsNumber && { vippsNumber: seed.vippsNumber }),
     ...(seed.sponsors && { sponsors: seed.sponsors }),
     ...(seed.address && { address: seed.address }),
     ...(seed.phone && { phone: seed.phone }),
