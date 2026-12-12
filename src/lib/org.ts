@@ -121,6 +121,24 @@ export function createOrg(nodes: OrgNode[]): Org {
   };
 }
 
+/**
+ * A node's name in a list to choose from in admin: its path below the club, «Fotball › Jenter › J16». A club with one sport
+ * leaves the sport out, as its site does, since the sport is the whole club there: «Terreng › Terreng Rekrutt». The sport
+ * itself then has no name of its own, and the club never has one: both come back empty.
+ */
+export function choiceLabel(org: Org, id: string): string {
+  const trail = org.trail(id);
+  return (org.sports().length === 1 ? trail.slice(1) : trail).map((n) => n.name).join(" › ");
+}
+
+/** The nodes to choose among in admin (all of them, or `nodes`), each with its `choiceLabel`, in alphabetical order; those without one are left out. */
+export function nodeChoices(org: Org, nodes: OrgNode[] = org.nodes): { id: string; label: string }[] {
+  return nodes
+    .map((n) => ({ id: n.id, label: choiceLabel(org, n.id) }))
+    .filter((c) => c.label)
+    .sort((a, b) => a.label.localeCompare(b.label, "nb"));
+}
+
 /** "Fotball · Jenter · J16" — the path above a node, for metadata lines. */
 export function trailLabel(org: Org, id: string, { includeSelf = false, sep = " · " } = {}): string {
   const trail = org.trail(id);

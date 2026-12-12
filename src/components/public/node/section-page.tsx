@@ -1,4 +1,6 @@
 import { SignupBands } from "@/components/public/signup-band";
+import { GroupDugnad } from "@/components/public/dugnad-needs";
+import { dugnadsOnNode } from "@/lib/dugnad";
 import { isFull, signupsOnNode } from "@/lib/signups";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
@@ -124,6 +126,9 @@ export function SectionPage({ node, site }: { node: OrgNode; site: Site }) {
 
       {/* The sign-ups placed on this page in admin (Påmeldinger). */}
       <SignupBands signups={signupsOnNode(db, today, node.id)} full={db.signups.filter((s) => isFull(db, s)).map((s) => s.id)} />
+
+      {/* The dugnads put out for this page in admin (Dugnad); people sign up in Spond. */}
+      <GroupDugnad needs={dugnadsOnNode(db, today, node.id)} today={today} />
 
       <Section labelledBy="grupper" rule="top" className="py-16 lg:py-24">
         <div className="page">

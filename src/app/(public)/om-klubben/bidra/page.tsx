@@ -3,11 +3,13 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ClickEvents } from "@/components/public/click-events";
 import { ContributeSection } from "@/components/public/contribute";
+import { DugnadList } from "@/components/public/dugnad-needs";
 import { Grasrotandelen } from "@/components/public/grasrotandelen";
 import { Section } from "@/components/ui/guides";
 import { Breadcrumb } from "@/components/ui/primitives";
 import { contributeWays } from "@/lib/contribute";
 import { loadSite } from "@/lib/data/queries";
+import { shownDugnads } from "@/lib/dugnad";
 import { grasrotStats } from "@/lib/grasrotandelen";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -23,13 +25,21 @@ const NUMBER = ["Ingen", "Én", "To", "Tre", "Fire", "Fem", "Seks", "Sju", "Ått
  * ways to jump to, then a section per way (ContributeSection), from `Club.contribute` in the club's data, so a new way is
  * data, not code. Grasrotandelen has the club's own panel (components/public/grasrotandelen.tsx): its figures read from
  * Norsk Tipping (lib/grasrotandelen.ts) with the seed's copy as fallback, dated, and the button to its recipient page.
+ * Last, while any group needs people, the dugnads put out in admin (lib/dugnad.ts), each with its button to Spond.
  * A club without ways has no page.
  */
 export default async function ContributePage() {
-  const { db, today } = await loadSite();
+  const { db, org, today } = await loadSite();
   const { club } = db;
   const ways = contributeWays(club);
   if (!club.contribute || !ways.length) notFound();
+  const needs = shownDugnads(db, today);
+  const entries = [
+    ...ways.map((w) => ({ id: w.id, name: w.name, summary: w.summary })),
+    ...(needs.length
+      ? [{ id: "dugnad", name: "Dugnad", summary: `${NUMBER[needs.length] ?? needs.length} ${needs.length === 1 ? "dugnad trenger" : "dugnader trenger"} folk nå` }]
+      : []),
+  ];
   const grasrot = ways.some((w) => w.live === "grasrotandelen") ? await grasrotStats(club.grasrotandelenOrgNumber, club.grasrotandelenStats, today) : undefined;
 
   return (
@@ -50,10 +60,10 @@ export default async function ContributePage() {
             </div>
             <nav aria-labelledby="bidra-oversikt" className="col-span-4 md:col-span-8 lg:col-span-4 lg:col-start-9 lg:self-end">
               <p id="bidra-oversikt" className="t-meta text-ink-3">
-                {`${NUMBER[ways.length] ?? ways.length} ${ways.length === 1 ? "måte" : "måter"} å bidra på`}
+                {`${NUMBER[entries.length] ?? entries.length} ${entries.length === 1 ? "måte" : "måter"} å bidra på`}
               </p>
               <ul className="mt-3">
-                {ways.map((w) => (
+                {entries.map((w) => (
                   <li key={w.id} className="border-t border-guide last:border-b">
                     <a href={`#${w.id}`} className="group flex min-h-16 items-center justify-between gap-4 py-3.5">
                       <span>
@@ -86,6 +96,25 @@ export default async function ContributePage() {
           }
         />
       ))}
+
+      {needs.length > 0 && (
+        <Section id="dugnad" labelledBy="dugnad-tittel" tone={ways.length % 2 === 0 ? "sunken" : "default"} rule="top" className="scroll-mt-[var(--header-h)] py-16 lg:py-24">
+          <div className="page grid-page gap-y-10">
+            <div className="col-span-4 md:col-span-8 lg:col-span-4">
+              <div className="lg:sticky lg:top-[calc(var(--header-h)+2rem)]">
+                <p className="t-eyebrow">Dugnad</p>
+                <h2 id="dugnad-tittel" className="mt-3 t-h2">
+                  Still opp når gruppene trenger folk
+                </h2>
+                <p className="mt-5 max-w-[52ch] t-body-lg text-ink-2">Gruppene legger ut det de trenger hjelp til. Du melder deg på i Spond, så vet de hvem som kommer.</p>
+              </div>
+            </div>
+            <div className="col-span-4 md:col-span-8 lg:col-span-7 lg:col-start-6">
+              <DugnadList needs={needs} today={today} groupsOf={(n) => n.nodeIds.flatMap((id) => org.get(id)?.name ?? [])} />
+            </div>
+          </div>
+        </Section>
+      )}
     </>
   );
 }

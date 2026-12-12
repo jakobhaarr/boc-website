@@ -3,6 +3,7 @@ import { AdminHeader } from "@/components/admin/bits";
 import { SignupManager, type SignupRowView } from "@/components/admin/signup-manager";
 import { loadAdmin } from "@/lib/data/queries";
 import { formatDateFull } from "@/lib/dates";
+import { nodeChoices } from "@/lib/org";
 import { canManageSignups, canSeeSignups } from "@/lib/permissions";
 import { isFull, responsesOf, signupState, SIGNUP_STATE_LABEL } from "@/lib/signups";
 import { allSignups } from "@/lib/trip-sheet";
@@ -20,12 +21,6 @@ export default async function SignupsPage() {
   const mallorca = canSeeSignups(user, org);
   if (!manage && !mallorca) redirect("/admin");
 
-  const label = (id: string) =>
-    org
-      .trail(id)
-      .slice(1)
-      .map((n) => n.name)
-      .join(" › ");
   const rows: SignupRowView[] = manage
     ? [...db.signups]
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
@@ -54,10 +49,9 @@ export default async function SignupsPage() {
         })
     : [];
 
-  const groups = org.nodes
-    .filter((n) => n.kind !== "club")
-    .map((n) => ({ id: n.id, label: label(n.id) }))
-    .sort((a, b) => a.label.localeCompare(b.label, "nb"));
+  // Every level to place a sign-up on, «Terreng › Terreng Rekrutt» (`nodeChoices`): not the club, which is the front page,
+  // nor, in a club with one sport, the sport, which is the whole club there.
+  const groups = nodeChoices(org);
   const trip = mallorca ? await allSignups(db) : [];
 
   return (

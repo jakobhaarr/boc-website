@@ -1,6 +1,6 @@
 import { accessLabel, can, canAnywhere, canClubWide, isFullAdmin, permissionsAt, permsOf } from "./access";
 import type { Org } from "./org";
-import type { Article, Db, OrgNode, Permission, Person, RoleKind, User } from "./types";
+import type { Article, Db, DugnadNeed, OrgNode, Permission, Person, RoleKind, User } from "./types";
 
 /**
  * Permission model: an assignment is attached to a node and inherited by every
@@ -59,6 +59,25 @@ export function publishMode(user: User, org: Org, nodeId: string): PublishMode |
   const held = permissionsAt(user, org, nodeId);
   if (held.has("publish_posts")) return "direct";
   return held.has("write_posts") ? "approval" : null;
+}
+
+/**
+ * Dugnad (lib/dugnad.ts): whoever keeps a group's page up to date (`edit_group`, there or above) may put out what it needs
+ * people for. A group admin does it for their own groups, a section admin for the section and everything in it, a club admin
+ * for the whole club.
+ */
+export const canPostDugnad = (user: User, org: Org, nodeId: string) => can(user, org, nodeId, "edit_group");
+
+/** The groups a user may put a dugnad out for, in the structure's order. */
+export const dugnadTargets = (user: User, org: Org): OrgNode[] => org.nodes.filter((n) => canPostDugnad(user, org, n.id)).sort((a, b) => a.sortOrder - b.sortOrder);
+
+/**
+ * Who may change or delete a need: someone who may post for every group it is for, so a need for two groups is not changed by
+ * the admin of only one of them. A need whose groups are all gone is the club's.
+ */
+export function canEditDugnad(user: User, org: Org, need: Pick<DugnadNeed, "nodeIds">): boolean {
+  const live = need.nodeIds.filter((id) => org.get(id));
+  return live.length > 0 ? live.every((id) => canPostDugnad(user, org, id)) : can(user, org, org.root.id, "edit_group");
 }
 
 /** Every node a user may post to, with the mode that applies. */

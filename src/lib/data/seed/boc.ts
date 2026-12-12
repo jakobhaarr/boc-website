@@ -5442,6 +5442,8 @@ export function bocSeed(ctx: SeedCtx): Db {
     tripSignups: [],
     signups: [],
     signupResponses: [],
+    // No example dugnads: a made-up one would read as a real call for help on the club's site. Made in admin under Dugnad.
+    dugnads: [],
     audit: [],
   };
 }

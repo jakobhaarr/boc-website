@@ -27,6 +27,8 @@ import {
   publishMode,
   canSetHonorary,
   canManageSignups,
+  canEditDugnad,
+  canPostDugnad,
 } from "@/lib/permissions";
 import { ALL_PERMISSIONS, can, canAnywhere, grantable, grantProblem, permsOf, PRESETS, presetMatching, roleKindFor } from "@/lib/access";
 import { anonymisePerson } from "@/lib/privacy";
@@ -89,6 +91,7 @@ import { assignable, MAX_TASKS, taskProblem, type TaskInput } from "@/lib/club-t
 import { allSignups, appendToSheet } from "@/lib/trip-sheet";
 import { parseSheet, TRIP, validateTripSignup, type TripSignupInput } from "@/lib/trip-signup";
 import { MAX_RESPONSES_PER_SIGNUP, MAX_SIGNUPS, isFull, signupState, validateResponse, validateSignup, type SignupInput, type SignupResponseInput } from "@/lib/signups";
+import { MAX_DUGNADS, validateDugnad, type DugnadInput } from "@/lib/dugnad";
 import { tripSignupMail } from "@/lib/trip-signup-mail";
 import { STRATEGY } from "@/lib/strategy-2027-2030";
 import {
@@ -511,6 +514,64 @@ export async function submitSignupResponse(signupId: string, input: SignupRespon
     d.signupResponses.push({ id: `sr-${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 6)}`, signupId, createdAt: nowLocal(), ...checked.value });
   });
   revalidatePath("/admin/pameldinger");
+  return { ok: true };
+}
+
+/* ─── Dugnad (lib/dugnad.ts) ─── */
+
+export type DugnadResult = { ok: true; id?: string } | { ok: false; error: string };
+
+/**
+ * Puts out what one or more groups need people for, or changes a need (`id`). Whoever keeps the groups' pages up to date
+ * (`canPostDugnad`), for groups they run only; a need already out is changed only by someone who runs all its groups
+ * (`canEditDugnad`). People sign up in Spond; the site keeps no names.
+ */
+export async function saveDugnad(input: DugnadInput & { id?: string }): Promise<DugnadResult> {
+  const { clubId, db, org, user, now } = await context();
+  const today = todayISO();
+  const existing = input.id ? db.dugnads.find((n) => n.id === input.id) : undefined;
+  if (input.id && !existing) return { ok: false, error: "Fant ikke dugnaden." };
+  if (existing && !canEditDugnad(user, org, existing)) return { ok: false, error: "Du kan bare endre dugnader for grupper du er admin for." };
+  if (!existing && db.dugnads.length >= MAX_DUGNADS) return { ok: false, error: "Det ligger for mange dugnader inne. Slett noen tidligere først." };
+  const allowed = new Set(org.nodes.filter((n) => canPostDugnad(user, org, n.id)).map((n) => n.id));
+  if (allowed.size === 0) return { ok: false, error: "Du er ikke admin for noen grupper." };
+  const checked = validateDugnad(input, allowed, today, existing?.date);
+  if (!checked.ok) return checked;
+  const id = existing?.id ?? `dg-${Date.now().toString(36)}-${crypto.randomUUID().slice(0, 6)}`;
+  await mutate(clubId, (d) => {
+    const next = {
+      id,
+      createdAt: existing?.createdAt ?? now,
+      createdByUserId: existing?.createdByUserId ?? user.id,
+      ...(existing && { updatedAt: now }),
+      ...checked.value,
+    };
+    const at = d.dugnads.findIndex((n) => n.id === id);
+    if (at >= 0) d.dugnads[at] = next;
+    else d.dugnads.push(next);
+    d.audit.unshift({
+      id: `audit-${Date.now().toString(36)}`,
+      at: now,
+      actorUserId: user.id,
+      action: "dugnad",
+      summary: `${existing ? "Endret" : "La ut"} dugnaden «${next.title}» for ${next.nodeIds.map((n) => org.get(n)?.name ?? n).join(", ")}`,
+    });
+  });
+  refreshAll();
+  return { ok: true, id };
+}
+
+/** Takes a need off the site and out of admin. For someone who runs all its groups. */
+export async function deleteDugnad(id: string): Promise<DugnadResult> {
+  const { clubId, db, org, user, now } = await context();
+  const need = db.dugnads.find((n) => n.id === id);
+  if (!need) return { ok: false, error: "Fant ikke dugnaden." };
+  if (!canEditDugnad(user, org, need)) return { ok: false, error: "Du kan bare slette dugnader for grupper du er admin for." };
+  await mutate(clubId, (d) => {
+    d.dugnads = d.dugnads.filter((n) => n.id !== id);
+    d.audit.unshift({ id: `audit-${Date.now().toString(36)}`, at: now, actorUserId: user.id, action: "dugnad", summary: `Slettet dugnaden «${need.title}»` });
+  });
+  refreshAll();
   return { ok: true };
 }
 

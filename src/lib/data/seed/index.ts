@@ -13,7 +13,7 @@ import { photoSeed } from "./photos";
  * Bump when seed content changes shape, so a running dev server rebuilds
  * the in-memory store instead of serving stale data.
  */
-export const SEED_REVISION = "2026-12-12.4";
+export const SEED_REVISION = "2026-12-12.5";
 
 /**
  * Recurring series are materialised into dated occurrences, each with its own
@@ -86,6 +86,7 @@ function oskSeed(ctx: SeedCtx): Db {
     tripSignups: [],
     signups: [],
     signupResponses: [],
+    dugnads: [],
     audit: [],
   };
 }

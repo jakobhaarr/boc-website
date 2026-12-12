@@ -1,4 +1,6 @@
 import { SignupBands } from "@/components/public/signup-band";
+import { GroupDugnad } from "@/components/public/dugnad-needs";
+import { dugnadsOnNode } from "@/lib/dugnad";
 import { isFull, signupsOnNode } from "@/lib/signups";
 import { ActivityRow } from "@/components/public/activity";
 import { GroupCarousel } from "@/components/public/group-carousel";
@@ -101,6 +103,9 @@ export function SportPage({ node, site }: { node: OrgNode; site: Site }) {
 
       {/* The sign-ups placed on this page in admin (Påmeldinger). */}
       <SignupBands signups={signupsOnNode(db, today, node.id)} full={db.signups.filter((s) => isFull(db, s)).map((s) => s.id)} />
+
+      {/* The dugnads put out for this page in admin (Dugnad); people sign up in Spond. */}
+      <GroupDugnad needs={dugnadsOnNode(db, today, node.id)} today={today} />
 
       {/* Options */}
       <Section id="grupper" labelledBy="grupper-tittel" rule="top" className="scroll-mt-[var(--header-h)] py-16 lg:py-24">

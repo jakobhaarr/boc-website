@@ -1386,7 +1386,8 @@ export interface AuditEntry {
     | "editMembership"
     | "editVippsNumber"
     | "confirmIdentity"
-    | "signup";
+    | "signup"
+    | "dugnad";
   /** Human description. For anonymisation this never contains the person's name. */
   summary: string;
   personId?: string;
@@ -1443,6 +1444,35 @@ export interface Db {
   /** The club's sign-ups made in admin under Påmeldinger (lib/signups.ts), and the answers to the ones with a form. */
   signups: Signup[];
   signupResponses: SignupResponse[];
+  /** What the groups need people for (lib/dugnad.ts): made in admin under Dugnad, by whoever runs the groups. */
+  dugnads: DugnadNeed[];
+}
+
+/**
+ * A dugnad a group needs people for, made in admin (Dugnad) by someone who runs the group (`edit_group`). The site shows it,
+ * until its day is over, on the pages of the groups it is for and on «Sånn kan du bidra»; people sign up in Spond, where the
+ * club's sign-ups, reminders and changes live, so the site keeps no names. See lib/dugnad.ts.
+ */
+export interface DugnadNeed {
+  id: string;
+  /** «Kiosk på Genus Open». */
+  title: string;
+  /** A few lines: what is to be done, and who can help. */
+  summary: string;
+  date: ISODate;
+  start?: ClockTime;
+  end?: ClockTime;
+  /** Where, in words: a venue's name or an address. */
+  place?: string;
+  /** How many people are needed, when the group knows. */
+  peopleNeeded?: number;
+  /** The event in Spond where people sign up (https). */
+  href: string;
+  /** The groups it is for, one or more; shown on each of their pages. */
+  nodeIds: string[];
+  createdAt: LocalDateTime;
+  createdByUserId: string;
+  updatedAt?: LocalDateTime;
 }
 
 /**
