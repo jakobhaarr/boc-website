@@ -124,8 +124,28 @@ export default async function HomePage() {
     "om",
   ];
   const tone = (section: string) => (shown.indexOf(section) % 2 ? ("sunken" as const) : ("default" as const));
+
+  /* Structured data for search engines (schema.org SportsClub): what the club does and which federations it belongs to,
+     so a search for a triathlon or cycling club in Bærum can find it. Everything comes from the club's own record. */
+  const sports = org.sports();
+  const disciplines = sports.length === 1 ? org.children(sports[0].id).filter((c) => !org.isLeaf(c.id)) : sports;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "SportsClub",
+    name: club.name,
+    alternateName: club.shortName,
+    description: club.about,
+    foundingDate: String(club.founded),
+    email: club.email,
+    telephone: club.phone,
+    address: { "@type": "PostalAddress", streetAddress: club.address.street, postalCode: club.address.postalCode, addressLocality: club.address.city, addressCountry: "NO" },
+    sport: disciplines.map((d) => d.name),
+    ...(club.federations?.length ? { memberOf: club.federations.map((f) => ({ "@type": "SportsOrganization", name: f.name, alternateName: f.short, url: f.url })) } : {}),
+  };
+
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
       {/* 1 ── Who the club is ──────────────────────────────────────────────
           One band: the photograph, with the statement on it.
 

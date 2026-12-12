@@ -1,5 +1,6 @@
 import { bylineTitle } from "./access";
 import type { Org } from "./org";
+import { plain } from "./rich-text";
 import type { Article, Db, OrgNode, Person, Photo, User } from "./types";
 
 /** What a club's stories are, unless it has said otherwise (`identity.newsKinds`). */
@@ -37,6 +38,20 @@ export const byPublishedDesc = (a: Article, b: Article) => (b.publishedAt ?? "")
 export function publishedArticles(db: Db): Article[] {
   // Member stories are reached from their quote, not listed as news.
   return db.articles.filter((a) => a.status === "published" && !a.memberStory).sort(byPublishedDesc);
+}
+
+/**
+ * Published posts about a subject (InfoPage.newsAbout): the title contains one of the words, in any case. The title only,
+ * since a race report held in Bærum Sykkelpark names the park in its ingress without being about it. Matching on what the
+ * post is called rather than on a tag means an editor needs to do nothing more than name the subject in the title.
+ */
+export function articlesAbout(db: Db, words: string[]): Article[] {
+  const wanted = words.map((w) => w.trim().toLocaleLowerCase("nb")).filter(Boolean);
+  if (!wanted.length) return [];
+  return publishedArticles(db).filter((a) => {
+    const title = plain(a.title).toLocaleLowerCase("nb");
+    return wanted.some((w) => title.includes(w));
+  });
 }
 
 /**

@@ -19,4 +19,18 @@ describe("applyOverrides: the club record", () => {
     // What admin can change is still the stored copy's.
     expect(db.club.membership.note).toBe("Lagret i admin.");
   });
+
+  it("takes the description, the federations and the note under the disciplines from the code", () => {
+    const seed = buildSeed(TODAY, "boc");
+    // A copy saved from admin before the federations were named, with the old description.
+    const older = { ...seed.club, about: "En sykkelklubb med fem disipliner." };
+    delete older.federations;
+    delete older.disciplinesNote;
+
+    const db = applyOverrides(buildSeed(TODAY, "boc"), { club: older, collections: {} });
+
+    expect(db.club.about).toBe(seed.club.about);
+    expect(db.club.federations?.map((f) => f.short)).toEqual(["NCF", "NTF"]);
+    expect(db.club.disciplinesNote).toBe(seed.club.disciplinesNote);
+  });
 });

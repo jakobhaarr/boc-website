@@ -203,6 +203,25 @@ export default async function AboutPage() {
           <h2 id="idretter" className="mt-3 t-h2">
             {sectionHeading}
           </h2>
+          {(club.federations?.length || club.disciplinesNote) && (
+            <div className="mt-5 max-w-[62ch] space-y-3 t-body text-ink-2">
+              {club.federations?.length ? (
+                <p>
+                  {club.shortName} er medlem av{" "}
+                  {club.federations.map((f, i) => (
+                    <span key={f.short}>
+                      {i > 0 && (i === club.federations!.length - 1 ? " og " : ", ")}
+                      <a href={f.url} target="_blank" rel="noreferrer noopener" className="link text-ink">
+                        {f.name} ({f.short})
+                      </a>
+                    </span>
+                  ))}
+                  .
+                </p>
+              ) : null}
+              {club.disciplinesNote && <p>{club.disciplinesNote}</p>}
+            </div>
+          )}
           <ul className="mt-10">
             {branches.map((s) => {
               const lead = leadership.find((l) => l.membership.nodeId === s.id);
