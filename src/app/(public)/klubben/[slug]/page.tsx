@@ -5,15 +5,24 @@ import { StipendCertificate } from "@/components/public/stipend-certificate";
 import { SplitSection } from "@/components/public/node/shared";
 import { ExternalButton } from "@/components/ui/button";
 import { Section } from "@/components/ui/guides";
-import { Breadcrumb } from "@/components/ui/primitives";
-import { slugify } from "@/lib/content";
+import { StoryAccordion } from "@/components/public/story-accordion";
+import { Breadcrumb, EmptyState } from "@/components/ui/primitives";
+import { articlesAbout, slugify } from "@/lib/content";
 import { loadSite } from "@/lib/data/queries";
+import { toStoryView } from "@/lib/views";
 
 type Props = { params: Promise<{ slug: string }> };
 
 async function findPage(slug: string) {
-  const { db } = await loadSite();
-  return { club: db.club, photos: db.photos, page: db.club.pages?.find((p) => p.slug === slug) };
+  const { db, org, now } = await loadSite();
+  const page = db.club.pages?.find((p) => p.slug === slug);
+  // The latest posts about the page's subject (InfoPage.newsAbout), so news published in admin reaches the page.
+  const stories = page?.newsAbout
+    ? articlesAbout(db, page.newsAbout.words)
+        .slice(0, 5)
+        .map((a) => toStoryView(a, db, org, now))
+    : [];
+  return { club: db.club, photos: db.photos, page, stories };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -27,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  * top, then one section per part, set like the group pages.
  */
 export default async function InfoPageRoute({ params }: Props) {
-  const { club, photos, page } = await findPage((await params).slug);
+  const { club, photos, page, stories } = await findPage((await params).slug);
   if (!page) notFound();
 
   return (
@@ -65,6 +74,11 @@ export default async function InfoPageRoute({ params }: Props) {
           <Blocks blocks={s.blocks} photos={photos} />
         </SplitSection>
       ))}
+      {page.newsAbout && (
+        <SplitSection id="nyheter" eyebrow="Nyheter" title={page.newsAbout.title} link={{ href: "/nyheter", label: "Alle nyheter" }}>
+          {stories.length ? <StoryAccordion stories={stories} /> : <EmptyState>Ingen nyheter om dette ennå.</EmptyState>}
+        </SplitSection>
+      )}
       {page.aside && (
         <Section labelledBy="aside-tittel" tone="sunken" rule="top" className="py-16 lg:py-20">
           <div className="page grid-page gap-y-6">

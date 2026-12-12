@@ -137,6 +137,12 @@ export interface InfoPage {
    * page points to a volunteer initiative for safer cycling). It never says it belongs to the page.
    */
   aside?: { eyebrow: string; title: string; text: string[]; link: { label: string; href: string } };
+  /**
+   * News about the page's subject, listed under the sections: the club's published posts whose title contains one of these
+   * words (any case, lib/content.ts articlesAbout). A post titled «Bærum Sykkelpark: …» then reaches its page without a
+   * change in the code.
+   */
+  newsAbout?: { title: string; words: string[] };
 }
 
 export interface Club {
@@ -205,6 +211,13 @@ export interface Club {
   phone: string;
   address: { street: string; postalCode: string; city: string };
   about: string;
+  /** The federations the club is a member of, named under the disciplines on Om klubben and in the front page's structured data. */
+  federations?: { name: string; short: string; url: string }[];
+  /**
+   * A few words under the disciplines on Om klubben about what members do outside the groups, such as a branch with members
+   * who race but no training of its own. It must not read as an offer the club does not have.
+   */
+  disciplinesNote?: string;
   /** Club identity photograph for the front page hero. */
   heroPhotoId?: string;
   /** The picture behind «Bli med» at the foot of every group page. Without it the band shows the sport's photo. */

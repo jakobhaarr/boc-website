@@ -125,7 +125,8 @@ export function applyOverrides(seed: Db, overrides: Overrides): Db {
  * stored choice is lost.
  */
 function withoutRetiredExamples(seed: Db["club"], stored: Db["club"]): Db["club"] {
-  // The information pages (`Club.pages`, /klubben/<slug>), the sponsors, the address and phone number, and the club's own pictures
+  // The information pages (`Club.pages`, /klubben/<slug>), the sponsors, the address and phone number, the description (`about`,
+  // also the site's meta description), the federations and the note under the disciplines on Om klubben, and the club's own pictures
   // (the front page hero, the join band on group pages, /bli-med and the youth page) cannot be edited in admin, so they always
   // follow the code: a text, a sponsor or a picture changed in the seed reaches the site even when the club record was saved
   // from admin before. (A copy saved before `joinPagePhotoId` existed kept /bli-med without a picture.)
@@ -135,6 +136,9 @@ function withoutRetiredExamples(seed: Db["club"], stored: Db["club"]): Db["club"
     ...(seed.sponsors && { sponsors: seed.sponsors }),
     ...(seed.address && { address: seed.address }),
     ...(seed.phone && { phone: seed.phone }),
+    ...(seed.about && { about: seed.about }),
+    ...(seed.federations && { federations: seed.federations }),
+    ...(seed.disciplinesNote && { disciplinesNote: seed.disciplinesNote }),
     ...(seed.heroPhotoId && { heroPhotoId: seed.heroPhotoId }),
     ...(seed.joinPhotoId && { joinPhotoId: seed.joinPhotoId }),
     ...(seed.joinPagePhotoId && { joinPagePhotoId: seed.joinPagePhotoId }),

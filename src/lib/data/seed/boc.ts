@@ -242,8 +242,8 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
     navLabel: "Bærum Sykkelpark, planene",
     eyebrow: "Anlegg",
     title: "Bærum Sykkelpark: planene for anlegget",
-    lead: "BOC vil videreutvikle Bærum Sykkelpark til en sentral møteplass for sykkelsporten i Bærum og et nærmiljøtiltak for hele befolkningen. Her er utdrag av planene klubben sendte Bærum kommune i november 2025.",
-    teaser: "Visjon, bakgrunn, brukergrupper og tidsplan for utviklingen av Bærum Sykkelpark, slik klubben har meldt dem inn til kommunen.",
+    lead: "BOC vil videreutvikle Bærum Sykkelpark til en sentral møteplass for sykkelsporten i Bærum og et nærmiljøtiltak for hele befolkningen. Her er planene for anlegget, delprosjektene og hvor langt arbeidet har kommet.",
+    teaser: "Visjon, delprosjekter og status for utviklingen av Bærum Sykkelpark. Nyheter om finansiering og søknader kommer etter hvert som de blir avklart.",
     action: { label: "Les hele planen (PDF)", href: "https://spond.com/storage/upload/F6EEC0F9DC58AC9102A8E6089F535006/1763325724_7F0EDD81/BOC_B%C3%86RUM_SYKKELPARK_v2_2025.pdf" },
     sections: [
       {
@@ -251,7 +251,7 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
         title: "Introduksjon",
         blocks: [
           p(
-            "15. november 2025 var det frist for å sende inn søknad til Bærum Kommune for å få med nye idrettsanlegg i kommunens anleggsplan for 2027 til 2030. Her sendte BOC inn foreløpige planer for sykkelparken. Nedenfor er presenteres utdrag av planen som ble sendt til kommunen.",
+            "15. november 2025 var det frist for å sende inn søknad til Bærum Kommune for å få med nye idrettsanlegg i kommunens anleggsplan for 2027 til 2030. Her sendte BOC inn foreløpige planer for sykkelparken. Nedenfor presenteres utdrag av planen som ble sendt til kommunen.",
           ),
           { type: "photo", photoId: "b-ph-sykkelpark-1" },
         ],
@@ -267,6 +267,37 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
             "Et utvidet aktivitetsområde rundt Bryn skole som kan benyttes av skole/SFO",
           ),
           p("Bærum Sykkelpark skal være et inkluderende og allsidig tilbud for syklister av alle slag samt samle syklister og sykkelaktivitet for hele Bærums befolkning."),
+        ],
+      },
+      /* From the chair, Christian Adriaenssens, 8 November 2026. He asked for a general presentation, with news as funding,
+         budgets, applications and sponsor agreements are settled. So the applications are named without amounts, and nothing
+         applied for or proposed is said to be granted. Update this section, or publish a post titled «Bærum Sykkelpark: …»
+         (newsAbout below), when something is decided. */
+      {
+        id: "status",
+        eyebrow: "Status",
+        title: "Hvor langt har vi kommet?",
+        blocks: [
+          p("Slik var status 8. november 2026. Nytt om finansiering, søknader og sponsoravtaler kommer som nyheter, og står nederst på denne siden."),
+          h("Masterplan og prosjektering"),
+          ul(
+            "Forprosjektet med Velosolutions ble ferdig i mai 2026, og ga en masterplan for hele parken.",
+            "Det finnes nå oppdaterte tegninger og prisoverslag for alle de sykkelrelaterte delprosjektene.",
+            "Velosolutions arbeider med detaljprosjektering av terrengløypene, og ventet å bli ferdig før jul 2026.",
+            "LINK Landskap er engasjert for byggesøknader og avklaringer rundt reguleringsplanen.",
+          ),
+          h("Kommunens anleggsplan"),
+          p(
+            "Tre av delprosjektene er med i forslaget til Bærum kommunes anleggsplan for 2027–2030. Det er et forslag, og tidspunktene kan endre seg når planen behandles politisk.",
+          ),
+          ul("Terrengløyper, foreslått i 2027 og 2028.", "Pumptrack i UCI-standard, foreslått i 2029.", "Tribune og sosialområde, foreløpig uten tidspunkt."),
+          p("De andre delprosjektene ligger i kommunens langsiktige anleggsplan, etter 2030."),
+          h("Finansiering"),
+          p(
+            "Klubben har søkt om støtte fra Sparebankstiftelsen DNB og Akershus fylkeskommune, er i dialog med kommunen om spillemidler, og arbeider med private sponsorer for resten. Ingen av disse var avgjort 8. november. Vil du eller bedriften din bidra, les ",
+            a("hvordan du kan støtte sykkelparken", "/klubben/sykkelparken"),
+            ".",
+          ),
         ],
       },
       {
@@ -307,7 +338,7 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
       },
       {
         id: "status-og-videre-tidsplan",
-        title: "Status og videre tidsplan",
+        title: "Tidsplanen i november 2025",
         blocks: [
           p(
             "BOC gjennomførte i 2023 en forstudie for Bærum Sykkelpark etter å ha invitert 3 aktører til å levere skisseprosjekter. Fra skisseprosjektene var det Velosolutions Scandinavia som best besvarte klubbens ønsker og visjoner for anlegget, og som dermed fikk oppgaven med å utarbeide forstudien.",
@@ -344,9 +375,9 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
       },
       {
         id: "status-arsmotet-2026",
-        title: "Hva har skjedd siden",
+        title: "Status ved årsmøtet i mars 2026",
         blocks: [
-          p("Dette er status slik årsberetningen for 2025 beskrev den til årsmøtet i mars 2026. Siden da kan mer ha skjedd."),
+          p("Dette er status slik årsberetningen for 2025 beskrev den til årsmøtet i mars 2026. Det som har skjedd siden, står under «Hvor langt har vi kommet?» lenger opp."),
           h("Regulering og anleggsplan"),
           ul(
             "Kommunen vedtok i 2025 å bygge ny skole med dobbel flerbrukshall på tomten ved siden av klubbhuset. Da kunne reguleringsplanen fullføres, og den ble vedtatt i kommunestyret høsten 2025. Dermed er det avklart hvilke arealer BOC får bruke, og hvilke rammer som gjelder.",
@@ -378,7 +409,7 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
         title: "De syv delprosjektene",
         blocks: [
           p(
-            "Slik står delprosjektene i planen fra november 2025. Tallene er foreløpige anslag i kroner, med mva., og skal oppdateres etter forprosjektet. Hvert delprosjekt kan realiseres uavhengig av de andre. Til sammen er anslaget cirka 54,6 millioner kroner, hvorav 6,5 millioner er regnet som spillemidler.",
+            "Slik står delprosjektene i planen fra november 2025. Tallene er foreløpige anslag i kroner, med mva. Forprosjektet i 2026 har gitt nye prisoverslag, så tallene her er ikke de siste. Hvert delprosjekt kan realiseres uavhengig av de andre. Til sammen er anslaget cirka 54,6 millioner kroner, hvorav 6,5 millioner er regnet som spillemidler.",
           ),
           h("1. Pumptrack"),
           p(
@@ -435,6 +466,7 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
         blocks: [p("Klubben trenger dugnad, penger og gode ideer for å få dette til. Les hvordan du kan bidra på ", a("siden om dugnad og støtte", "/klubben/sykkelparken"), ".")],
       },
     ],
+    newsAbout: { title: "Nyheter om sykkelparken", words: ["sykkelpark"] },
   },
   {
     slug: "sykkelparken",
@@ -1022,7 +1054,15 @@ const club = (): Club => ({
   phone: "48 08 85 68",
   address: { street: "Klubbhuset, Bærum Sykkelpark, Gamle Lommedalsvei 99", postalCode: "1348", city: "Rykkinn" },
   about:
-    "Bærum og Omegn Cykleklubb er en sykkelklubb med fem disipliner: landevei, terreng, BMX, banesykling og innendørs. Klubben drives av frivillige, og har tilbud fra sykkelskole for de yngste til ritt på nasjonalt nivå.",
+    "Bærum og Omegn Cykleklubb er en sykkel- og triatlonklubb i Bærum, med landevei, terreng, BMX, banesykling, innendørs og triatlon. Klubben drives av frivillige, og har tilbud fra sykkelskole for de yngste til ritt på nasjonalt nivå.",
+  /* The club's own description (baerumock.no) names both federations, and the chair confirmed them on 8 November 2026. */
+  federations: [
+    { name: "Norges Cykleforbund", short: "NCF", url: "https://sykling.no" },
+    { name: "Norges Triatlonforbund", short: "NTF", url: "https://triatlon.no" },
+  ],
+  /* The chair, 8 November 2026: 18 members are registered in cyclocross, but only two have raced in recent years, and there is
+     no training of its own. So it is named, not offered. */
+  disciplinesNote: "Klubben har også medlemmer som kjører cyclocross. Det er ingen egen treningsgruppe for cyclocross.",
   heroPhotoId: "b-ph-hero",
   youthPhotoId: "b-ph-bmx-barn",
   joinPhotoId: "b-ph-join",
@@ -1515,7 +1555,7 @@ function nodes({ at, on }: SeedCtx): OrgNode[] {
             ),
             h("Medlemskap, lisens og pris"),
             p(
-              "Du må ha betalt medlemskap i egen klubb, BSV eller BOC, og aktiv lisens. Lisens er gratis for barn og ungdom til og med 19 år, men må registreres for å være gyldig. I tillegg betaler du treningskontingent for landbasert trening: 850 kr per semester (seks måneder), eller 150 kr per måned. Prisene er fra 2024 og indeksreguleres.",
+              "Du må ha betalt medlemskap i egen klubb, BSV eller BOC, og aktiv lisens. Lisens er gratis for barn og ungdom til og med 19 år, men må registreres for å være gyldig. I tillegg betaler du treningskontingent for landbasert trening: 850 kr per semester (seks måneder), eller 150 kr per måned. Prisene er fra 2024 og indeksreguleres, så spør om dagens pris.",
             ),
             h("Utstyr"),
             ul("Tirsdager: hvilken som helst sykkel og sykkelhjelm.", "Fredager: gravel- eller landeveissykkel og sykkelhjelm.", "Klubbene har et par sykler som kan leies."),
@@ -1542,7 +1582,7 @@ function nodes({ at, on }: SeedCtx): OrgNode[] {
       description:
         "Ungdomsgruppa drives sammen med BSV Triatlon i Bærumsvømmerne: BOC-ungdom fra 13 til 23 år kan bli med på deres intervalløkter, teknikk og langturer, og står i treningsgruppa deres i Spond. Om vinteren er det innendørs sykling på Gnist Gjettum og løping og styrke i idrettsparken.",
       joinInfo:
-        "Treningsavgiften er 850 kr per halvår, eller 150 kr i måneden. Du trenger sykkel og hjelm; resten avtaler vi. Ta kontakt med treneren, så blir du lagt til i Spond-gruppa.",
+        "I 2024 var treningsavgiften 850 kr per halvår eller 150 kr i måneden. Den indeksreguleres, så spør treneren om dagens pris. Du trenger sykkel og hjelm; resten avtaler vi. Ta kontakt med treneren, så blir du lagt til i Spond-gruppa.",
       coverPhotoId: "b-ph-junior",
       venueIds: ["b-idrettspark", "b-gnist"],
       externalLinks: spond("BOC Landevei i Spond", "SKUOD"),
@@ -1705,7 +1745,7 @@ function nodes({ at, on }: SeedCtx): OrgNode[] {
       slug: "bmx",
       summary: "71 medlemmer fra fem år, med trening og løp for alle nivåer.",
       description:
-        "BMX racing er en olympisk disiplin som kjøres på spesialbygde baner på 300–400 meter. Sporten kombinerer fart, spenning og tekniske ferdigheter. BOC trener i Bærum Sykkelpark fra april til oktober eller november, og deltar i lokale, regionale og nasjonale løp som Regionscup, Succé Cup og NM. Gruppe 1, 2 og 3 er hovedgruppene, delt etter alder. For de eldste ryttere har klubben fått et tilbud på regionsnivå.",
+        "BMX racing er en olympisk disiplin som kjøres på spesialbygde baner på 300–400 meter. Sporten kombinerer fart, spenning og tekniske ferdigheter. BOC trener i Bærum Sykkelpark fra april til oktober eller november, og deltar i lokale, regionale og nasjonale løp som Regionscup, Succé Cup og NM. Gruppe 1, 2 og 3 er hovedgruppene, delt etter alder. Ryttere som er gamle nok og vil ha større utfordringer, kan også bli med på treninger sammen med andre klubber i regionen. Spør trenerne om dette.",
       coverPhotoId: "b-ph-bmx-air",
       venueIds: ["b-sykkelpark"],
       season: "April–oktober/november",
@@ -1764,6 +1804,9 @@ function nodes({ at, on }: SeedCtx): OrgNode[] {
       ageLabel: "Født 2014 og eldre",
       ageRange: [12, 99],
       summary: "Tirsdag og torsdag kl. 19.00–20.30 i Bærum Sykkelpark.",
+      // The chair, 8 November 2026: the oldest riders can train with other clubs in the region. No times or partners are given.
+      description:
+        "Den eldste aldersgruppen i BMX trener tirsdag og torsdag kl. 19.00–20.30 i Bærum Sykkelpark. Ryttere som er gamle nok og vil ha større utfordringer, kan også bli med på treninger sammen med andre klubber i regionen. Spør trenerne om dette.",
       league: "Regionscup, Succé Cup og NM",
       participation: bmxParticipation(2500),
       coverPhotoId: "b-ph-bmx-berm",
@@ -1878,6 +1921,8 @@ function nodes({ at, on }: SeedCtx): OrgNode[] {
       name: "Triatlon",
       slug: "triatlon",
       summary: "Svømming, sykling og løping, i samarbeid med triatlongruppa i Bærumsvømmerne.",
+      description:
+        "Triatlon i Bærum: svømming, sykling og løping. BOC er medlem av Norges Triatlonforbund, og triatlongruppa samarbeider med triatlongruppa i Bærumsvømmerne (BSV).",
     }),
     node({
       id: "b-triatlongruppa",
@@ -1888,9 +1933,9 @@ function nodes({ at, on }: SeedCtx): OrgNode[] {
       slug: "triatlongruppa",
       ageLabel: "Voksne",
       ageRange: [18, 99],
-      summary: "Svømming, sykling og løping. Gruppa er på vei opp igjen, og samarbeider med Bærumsvømmerne.",
+      summary: "Triatlon i Bærum: svømming, sykling og løping. Gruppa er på vei opp igjen, og samarbeider med Bærumsvømmerne.",
       description:
-        "Triatlongruppa har vært lite aktiv de siste årene, men nå er interessen på vei opp igjen. Gjennom samarbeidet med triatlongruppa i Bærumsvømmerne (BSV) kan BOC-medlemmer trene svømming med elitetrener på kanten og få de samme avtalene som BSV-medlemmer, blant annet på Hundsund bad. Voksne triatleter fra BSV kan sykle sammen med BOC.",
+        "BOC er medlem av Norges Triatlonforbund. Triatlongruppa har vært lite aktiv de siste årene, men nå er interessen på vei opp igjen. Gjennom samarbeidet med triatlongruppa i Bærumsvømmerne (BSV) kan BOC-medlemmer trene svømming med elitetrener på kanten og få de samme avtalene som BSV-medlemmer, blant annet på Hundsund bad. Voksne triatleter fra BSV kan sykle sammen med BOC.",
       joinInfo: "Bli med i Spond-gruppa BOC Triatlon med kode XHWFH, så får du beskjed om økter og samlinger.",
       joinGroup: { kind: "spond", label: "Bli med i BOC Triatlon i Spond", url: "https://spond.com/invite/XHWFH" },
       externalLinks: spond("BOC Triatlon i Spond", "XHWFH"),
