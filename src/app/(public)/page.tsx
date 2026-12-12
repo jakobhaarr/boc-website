@@ -19,6 +19,7 @@ import { Section } from "@/components/ui/guides";
 import { SectionHeader, TextLink } from "@/components/ui/primitives";
 import { contactsFor, DEFAULT_NEWS_KINDS, fullName, heroPhotoFor, homepageArticles, membershipTitle, photoById, publishedArticles, testimonialsFor } from "@/lib/content";
 import { buildClubYear } from "@/lib/club-year";
+import { CONTRIBUTE_HREF, hasContributePage } from "@/lib/contribute";
 import { firstTrainingFact } from "@/lib/first-training";
 import { loadSite } from "@/lib/data/queries";
 import { buildExplorer, youthExplorer } from "@/lib/finder";
@@ -570,9 +571,9 @@ export default async function HomePage() {
               <TextLink href="/bli-med" className="mt-4 t-small">
                 Bli medlem og se vilkår
               </TextLink>
-              {club.grasrotandelenOrgNumber && (
-                <TextLink href="/om-klubben#grasrotandelen" className="mt-2 t-small">
-                  Støtt oss med Grasrotandelen
+              {hasContributePage(club) && (
+                <TextLink href={CONTRIBUTE_HREF} className="mt-2 t-small">
+                  Sånn kan du bidra
                 </TextLink>
               )}
             </div>

@@ -51,6 +51,8 @@ interface Props {
   menuLabel?: string;
   /** Clubs without groups for children have no barn-og-ungdom page to point at. */
   hasYouth?: boolean;
+  /** «Sånn kan du bidra» (lib/contribute.ts), as «Bidra» last in the menu; none for a club without the page. */
+  contributeHref?: string;
   /** The club's theme paints the header (ClubTheme.header); see .header-dark. */
   darkHeader?: boolean;
   contact: { email: string; phone: string };
@@ -68,7 +70,7 @@ interface Props {
  * and what it offers a child. On phones the same structure lives in a
  * full-height sheet with expandable sports.
  */
-export function SiteHeader({ clubName, letters, logo = "crest", sports, menuLabel = "Idretter", hasYouth, darkHeader, contact, searchEntries }: Props) {
+export function SiteHeader({ clubName, letters, logo = "crest", sports, menuLabel = "Idretter", hasYouth, contributeHref, darkHeader, contact, searchEntries }: Props) {
   const pathname = usePathname();
   const [megaOpen, setMegaOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -125,6 +127,15 @@ export function SiteHeader({ clubName, letters, logo = "crest", sports, menuLabe
   const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
   // Aktiviteter is the choice between the training year, the races and Mallorca, so it is lit on all three.
   const activitiesActive = isActive("/aktiviteter") || isActive("/sykkelritt") || isActive("/mallorca") || isActive("/anbefalte-turer");
+  // «Bidra» is a page under Om klubben (/om-klubben/bidra) with its own place in the menu: there only «Bidra» is lit, the
+  // item whose address matches most of the path.
+  const links: [string, string][] = [
+    ...(hasYouth ? ([["/barn-og-ungdom", "Barn og ungdom"]] as [string, string][]) : []),
+    ["/nyheter", "Nyheter"],
+    ["/om-klubben", "Om klubben"],
+    ...(contributeHref ? ([[contributeHref, "Bidra"]] as [string, string][]) : []),
+  ];
+  const lit = (href: string) => isActive(href) && !links.some(([h]) => h.length > href.length && h.startsWith(`${href}/`) && isActive(h));
 
   const item =
     "relative inline-flex h-9 items-center gap-1 rounded-md px-2.5 text-[14px] font-medium tracking-[-0.006em] whitespace-nowrap transition-colors duration-150 xl:px-3.5";
@@ -180,13 +191,9 @@ export function SiteHeader({ clubName, letters, logo = "crest", sports, menuLabe
                   />
                 </button>
               </li>
-              {[
-                ...(hasYouth ? [["/barn-og-ungdom", "Barn og ungdom"]] : []),
-                ["/nyheter", "Nyheter"],
-                ["/om-klubben", "Om klubben"],
-              ].map(([href, label]) => (
+              {links.map(([href, label]) => (
                 <li key={href}>
-                  <Link href={href} aria-current={isActive(href) ? "page" : undefined} className={cn(item, isActive(href) ? current : idle)}>
+                  <Link href={href} aria-current={lit(href) ? "page" : undefined} className={cn(item, lit(href) ? current : idle)}>
                     {label}
                   </Link>
                 </li>
@@ -287,6 +294,7 @@ export function SiteHeader({ clubName, letters, logo = "crest", sports, menuLabe
             {hasYouth && <MobileLink href="/barn-og-ungdom" label="Barn og ungdom" />}
             <MobileLink href="/nyheter" label="Nyheter" />
             <MobileLink href="/om-klubben" label="Om klubben" />
+            {contributeHref && <MobileLink href={contributeHref} label="Bidra" />}
             <MobileLink href="/bli-med" label="Bli med" />
           </ul>
 

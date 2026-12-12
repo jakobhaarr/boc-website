@@ -11,39 +11,53 @@ import type { ISODate } from "@/lib/types";
  * Tipping's and move, so the date is stated) and sends people there. The
  * embedded statistics frame it replaces showed «Org.nr: undefined» and nothing
  * else, and the old recipient link was a 404.
+ *
+ * Used on «Sånn kan du bidra» (ContributeSection's panel for the way with
+ * `live: "grasrotandelen"`), where the section above it already shows Norsk
+ * Tipping's logo (`logo={false}`) and the links carry the page's click events
+ * (`way`, see click-events.tsx).
  */
 export function Grasrotandelen({
   orgNumber,
   clubName,
   stats,
+  logo = true,
+  way,
 }: {
   orgNumber: string;
   clubName: string;
   stats?: { year: number; amountNok: number; givers: number; asOf: ISODate };
+  /** Norsk Tipping's logo on top; off where the page around already shows it. */
+  logo?: boolean;
+  /** The ContributeWay's id: the links then send `contribute_click` (with the visitor's statistics yes). */
+  way?: string;
 }) {
   const url = `https://www.norsk-tipping.no/grasrotandelen/mottaker/${orgNumber}`;
+  const track = (target: string) => (way ? { "data-event": "contribute_click", "data-way": way, "data-target": target } : {});
   return (
     <div>
       {/* Norsk Tipping's own logo (public/logos), the body that pays out Grasrotandelen. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logos/norsk-tipping.svg" width={120} height={28} alt="Norsk Tipping" className="mb-6 h-7 w-auto [:root[data-theme=dark]_&]:brightness-0 [:root[data-theme=dark]_&]:invert" />
+      {logo && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src="/logos/norsk-tipping.svg" width={120} height={28} alt="Norsk Tipping" className="mb-6 h-7 w-auto [:root[data-theme=dark]_&]:brightness-0 [:root[data-theme=dark]_&]:invert" />
+      )}
       {stats && (
-        <dl className="grid max-w-[40rem] gap-x-10 gap-y-6 sm:grid-cols-2">
-          <div className="flex flex-col-reverse gap-2 border-t border-line pt-5">
+        <dl className="grid max-w-[40rem] gap-x-10 gap-y-6 sm:grid-cols-[repeat(2,minmax(min-content,1fr))]">
+          <div className="flex flex-col-reverse justify-end gap-2 border-t border-line pt-5">
             <dt className="t-small text-ink-3">Generert til klubben hittil i {stats.year}</dt>
-            <dd className="font-display text-[2.5rem] leading-none font-medium tracking-[-0.02em] tnum text-ink">{stats.amountNok.toLocaleString("nb-NO")} kr</dd>
+            <dd className="font-display text-[2.5rem] leading-none font-medium tracking-[-0.02em] whitespace-nowrap tnum text-ink">{stats.amountNok.toLocaleString("nb-NO")} kr</dd>
           </div>
-          <div className="flex flex-col-reverse gap-2 border-t border-line pt-5">
+          <div className="flex flex-col-reverse justify-end gap-2 border-t border-line pt-5">
             <dt className="t-small text-ink-3">Grasrotgivere</dt>
-            <dd className="font-display text-[2.5rem] leading-none font-medium tracking-[-0.02em] tnum text-ink">{stats.givers}</dd>
+            <dd className="font-display text-[2.5rem] leading-none font-medium tracking-[-0.02em] whitespace-nowrap tnum text-ink">{stats.givers}</dd>
           </div>
         </dl>
       )}
       <div className="mt-8 flex flex-wrap items-center gap-x-7 gap-y-3">
-        <ExternalButton href={url} size="lg" arrow className="!bg-club-surface !text-on-club hover:!bg-[var(--club-primary-hover)]">
+        <ExternalButton href={url} size="lg" arrow className="!bg-club-surface !text-on-club hover:!bg-[var(--club-primary-hover)]" {...track("hovedknapp")}>
           Velg {clubName} som grasrotmottaker
         </ExternalButton>
-        <a href={url} target="_blank" rel="noreferrer noopener" className="link inline-flex items-center gap-1 t-small font-medium text-ink">
+        <a href={url} target="_blank" rel="noreferrer noopener" className="link inline-flex min-h-11 items-center gap-1 t-small font-medium text-ink" {...track("se-utviklingen-hos-norsk-tipping")}>
           Se utviklingen hos Norsk Tipping
           <ArrowUpRight aria-hidden className="size-3.5" />
         </a>

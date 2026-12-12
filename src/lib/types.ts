@@ -145,6 +145,54 @@ export interface InfoPage {
   newsAbout?: { title: string; words: string[] };
 }
 
+/**
+ * A way to support the club, a section of its own on «Sånn kan du bidra» (/om-klubben/bidra, Club.contribute). Only the
+ * names, the title and the text are required, so a later way (a dugnad, coaches or team managers wanted) is one more entry
+ * set from the same fields, with no change to the page. Add a way once its details are settled: the page shows no
+ * placeholders and no «kommer snart».
+ */
+export interface ContributeWay {
+  /** Anchor on the page (`/om-klubben/bidra#grasrotandelen`). Other pages link to it, so keep it once published. */
+  id: string;
+  /** Its short name, in the list at the top of the page and in the statistics events. */
+  name: string;
+  /** One line in the list at the top: who it is for, in a few words. */
+  summary: string;
+  /** Whose scheme it is, above the title (Norsk Tipping, Vipps, or the club's own word for a dugnad). */
+  eyebrow: string;
+  /** The logo of the body that runs the scheme, a file in `public/logos`, to say whose service it is (not as a partner). */
+  logo?: { src: string; alt: string; width: number; height: number };
+  title: string;
+  text: string[];
+  /** A few key figures, set large. Facts about the scheme, never a promise of what the club gets. */
+  figures?: { value: string; label: string }[];
+  /** «grasrotandelen»: the club's Grasrotandelen panel (components/public/grasrotandelen.tsx) stands in place of the figures and
+   *  the action: its running total and givers read from Norsk Tipping (lib/grasrotandelen.ts), and the button to its recipient
+   *  page. `figures` and `action` are then used only by a club without an organisation number. */
+  live?: "grasrotandelen";
+  /** A drawn, animated picture of the steps in the scheme's own app, beside them: «taepp-for-laget» is the Vipps app
+   *  (components/public/taepp-phone.tsx), with the club's name and Vippsnummer. */
+  illustration?: "taepp-for-laget";
+  /** «Slik gjør du», numbered. */
+  steps?: ContributeStep[];
+  /** The way's main action. An address that starts with http opens in a new tab. */
+  action?: { label: string; href: string };
+  /** Official sources, terms and privacy, under the steps. */
+  links?: { label: string; href: string }[];
+  /** A short, discreet note under the steps: conditions, age limit, who processes what. */
+  note?: string;
+}
+
+/** See ContributeWay.steps. */
+export interface ContributeStep {
+  /** The step. `{nummer}` is replaced by the club's number named in `number`, which then follows with a button that copies it. */
+  text: string;
+  /** Which of the club's numbers the step needs: the organisation number, or its Vippsnummer for Tæpp for laget (Club.vippsNumber). */
+  number?: "orgNumber" | "vippsNumber";
+  /** The step while that number is not set, without `{nummer}`. No number is shown then. */
+  withoutNumber?: string;
+}
+
 export interface Club {
   id: string;
   name: string;
@@ -277,6 +325,25 @@ export interface Club {
   grasrotandelenOrgNumber?: string;
   /** What Norsk Tipping's recipient page showed on `asOf`: kroner generated so far in the year and the number of givers. Dated, because the numbers are theirs and move. */
   grasrotandelenStats?: { year: number; amountNok: number; givers: number; asOf: ISODate };
+  /**
+   * The club's Vippsnummer, which members choose in Vipps' Tæpp for laget. Digits only. Set by a club administrator under
+   * Innstillinger in admin (`saveVippsNumber`); until it is set, «Sånn kan du bidra» says to find the club in Vipps and shows
+   * no number. Never guessed: it must come from the club's own Vipps agreement.
+   */
+  vippsNumber?: string;
+  /**
+   * «Sånn kan du bidra» (/om-klubben/bidra): the ways to support the club, each a section (ContributeWay), and the teaser
+   * for the page on Om klubben. Without ways the page is a 404 and nothing links to it. Not edited in admin (only
+   * `vippsNumber` is), so it follows the code (lib/data/overrides.ts).
+   */
+  contribute?: {
+    /** The page's meta description. */
+    description: string;
+    lead: string[];
+    /** The small section on Om klubben that leads to the page. */
+    teaser: { title: string; text: string; action: string };
+    ways: ContributeWay[];
+  };
   /** Extra links under «Klubben» in the footer, e.g. BOC's member benefits. */
   footerLinks?: { label: string; href: string }[];
   /**
@@ -1317,6 +1384,7 @@ export interface AuditEntry {
     | "editExternal"
     | "reviewPhoto"
     | "editMembership"
+    | "editVippsNumber"
     | "confirmIdentity"
     | "signup";
   /** Human description. For anonymisation this never contains the person's name. */

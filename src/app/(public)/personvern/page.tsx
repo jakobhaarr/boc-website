@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 };
 
 /** Last changed. Change it with every edit of the text below. */
-const UPDATED = "8. oktober 2026";
+const UPDATED = "12. desember 2026";
 
 /** A link to a supplier's own privacy statement. */
 const Provider = ({ href }: { href: string }) => (
@@ -128,9 +128,10 @@ export default async function PrivacyPage() {
                 <UL
                   items={[
                     <>
-                      <strong className="font-semibold text-ink">Hva som måles etter et ja:</strong> hvilke sider du åpner, tidspunkt, nettleser og enhet, omtrent hvilket område du
-                      er i, og en tilfeldig id i informasjonskapslene <span className="tnum">_ga</span> og <span className="tnum">_ga_*</span>. IP-adressen din lagres ikke av
-                      Google Analytics 4. Vi ser samlet statistikk, ikke hvem du er.
+                      <strong className="font-semibold text-ink">Hva som måles etter et ja:</strong> hvilke sider du åpner, om du trykker på lenkene til Norsk Tipping og Vipps
+                      eller kopierer et nummer på «Sånn kan du bidra» (ikke hva du gjør hos dem), tidspunkt, nettleser og enhet, omtrent hvilket område du er i, og en tilfeldig id
+                      i informasjonskapslene <span className="tnum">_ga</span> og <span className="tnum">_ga_*</span>. IP-adressen din lagres ikke av Google Analytics 4. Vi ser
+                      samlet statistikk, ikke hvem du er.
                     </>,
                     <>
                       <strong className="font-semibold text-ink">Hvor lenge:</strong> informasjonskapslene varer i inntil to år. Opplysningene i Google Analytics oppbevares i
@@ -313,6 +314,9 @@ export default async function PrivacyPage() {
               </>,
               <>
                 <strong className="font-semibold text-ink">Norsk Tipping</strong>, for å gi klubben Grasrotandelen.
+              </>,
+              <>
+                <strong className="font-semibold text-ink">Vipps</strong>, for å velge klubben i Tæpp for laget. Klubben får ikke vite hvem som støtter den der.
               </>,
               <>
                 <strong className="font-semibold text-ink">Datatilsynet</strong>, hvis du vil klage på hvordan vi behandler opplysninger.

@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/public/site-footer";
 import { SlantGuides } from "@/components/ui/slant-guides";
 import { GlossaryProvider } from "@/components/public/glossary";
 import { SiteHeader } from "@/components/public/site-header";
+import { CONTRIBUTE_HREF, hasContributePage } from "@/lib/contribute";
 import { loadSite } from "@/lib/data/queries";
 import { youthExplorer } from "@/lib/finder";
 import { glossaryFor } from "@/lib/glossary";
@@ -39,6 +40,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
         sports={sports}
         menuLabel={menuLabel}
         hasYouth={hasYouth}
+        contributeHref={hasContributePage(db.club) ? CONTRIBUTE_HREF : undefined}
         darkHeader={!!theme.header}
         contact={{ email: db.club.email, phone: db.club.phone }}
         searchEntries={searchEntries}
