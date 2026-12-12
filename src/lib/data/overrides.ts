@@ -33,6 +33,7 @@ const COLLECTIONS = [
   "tripSignups",
   "signups",
   "signupResponses",
+  "dugnads",
 ] as const;
 type Collection = (typeof COLLECTIONS)[number];
 

@@ -33,6 +33,8 @@ export default async function AdminLayout({ children }: { children: ReactNode })
     ...(canManageSignups(user, org) || canSeeSignups(user, org)
       ? [{ href: "/admin/pameldinger", label: "Påmeldinger", tabLabel: "Påmelding", group: "klubben" as const, icon: "trip" as const }]
       : []),
+    // Whoever keeps a group's page up to date puts out what it needs people for (lib/dugnad.ts).
+    ...(canAnywhere(user, "edit_group") ? [{ href: "/admin/dugnad", label: "Dugnad", group: "klubben" as const, icon: "dugnad" as const }] : []),
     {
       href: "/admin/oppgaver",
       label: "Oppgaver",

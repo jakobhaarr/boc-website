@@ -5,6 +5,7 @@ import {
   Plane,
   FileText,
   Flag,
+  HandHelping,
   Images,
   LayoutGrid,
   Layers,
@@ -49,7 +50,8 @@ export type SectionIcon =
   | "membership"
   | "feedback"
   | "tasks"
-  | "trip";
+  | "trip"
+  | "dugnad";
 
 export type Hue = 1 | 2 | 3 | 4 | 5 | 6 | "club" | "neutral" | "danger" | "warning";
 
@@ -72,6 +74,7 @@ export const SECTIONS: Record<SectionIcon, { icon: LucideIcon; hue: Hue }> = {
   feedback: { icon: MessageSquare, hue: 5 },
   tasks: { icon: ListChecks, hue: 3 },
   trip: { icon: Plane, hue: 3 },
+  dugnad: { icon: HandHelping, hue: 4 },
 };
 
 /** The more specific path first: «/admin/personer» before «/admin». */
@@ -96,6 +99,7 @@ const ROUTES: [string, SectionIcon][] = [
   ["/admin/oppgaver", "tasks"],
   ["/admin/mallorca", "trip"],
   ["/admin/pameldinger", "trip"],
+  ["/admin/dugnad", "dugnad"],
 ];
 
 export function sectionOf(pathname: string): SectionIcon {

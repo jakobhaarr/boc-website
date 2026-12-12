@@ -4,6 +4,8 @@ import { ActivityDate, ActivityRow } from "@/components/public/activity";
 import { GroupCarousel } from "@/components/public/group-carousel";
 import { JoinBand } from "@/components/public/join-band";
 import { SignupBands } from "@/components/public/signup-band";
+import { GroupDugnad } from "@/components/public/dugnad-needs";
+import { dugnadsOnNode } from "@/lib/dugnad";
 import { isFull, signupsOnNode } from "@/lib/signups";
 import { ZwiftBanner } from "@/components/public/zwift-banner";
 import { ScrollTv } from "@/components/public/node/scroll-tv";
@@ -348,6 +350,9 @@ export function GroupPage({ node, site }: { node: OrgNode; site: Site }) {
 
       {/* The sign-ups placed on this group in admin (Påmeldinger). */}
       <SignupBands signups={signupsOnNode(db, today, node.id)} full={db.signups.filter((s) => isFull(db, s)).map((s) => s.id)} />
+
+      {/* The dugnads put out for this page in admin (Dugnad); people sign up in Spond. */}
+      <GroupDugnad needs={dugnadsOnNode(db, today, node.id)} today={today} />
 
       {announcement && !announcement.inline && (
         <Section rule="both" className="bg-club-surface py-8 lg:py-10">
