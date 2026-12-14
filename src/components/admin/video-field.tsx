@@ -2,7 +2,7 @@
 
 import { Check, Film, Info, ShieldAlert, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { useId, useRef, useState, useTransition } from "react";
 import { removeArticleVideo, setArticleVideo, startArticleVideoUpload } from "@/app/actions";
 import { PeopleTagger, type TaggablePerson } from "@/components/admin/people-tagger";
 import { PhotographerPicker } from "@/components/admin/photographer-picker";
@@ -20,7 +20,7 @@ const typeOf = (file: File) => file.type || (/\.mov$/i.test(file.name) ? "video/
 export interface VideoDraft {
   file: File;
   type: string;
-  /** A local address for the preview; let go when the draft goes. */
+  /** A local address for the preview; the editor that keeps the draft lets go of it when the draft goes. */
   preview: string;
   /** The film's own shape, read from the file, so the article keeps it before the film has loaded. */
   width: number;
@@ -128,9 +128,6 @@ export function VideoField({
   const [pending, start] = useTransition();
   const [confirmRemove, setConfirmRemove] = useState(false);
   const [error, setError] = useState<string | null>(null);
-
-  const preview = draft?.preview;
-  useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview]);
 
   const missing = draft ? withoutConsent(draft, people) : [];
   const ready = !!draft && !videoDraftProblem(draft, people);

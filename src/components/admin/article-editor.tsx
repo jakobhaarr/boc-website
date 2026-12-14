@@ -2,7 +2,7 @@
 
 import { ImagePlus, Images, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useId, useMemo, useState, useTransition } from "react";
+import { useEffect, useId, useMemo, useState, useTransition } from "react";
 import {
   addArticleBodyPhoto,
   chooseArticlePhoto,
@@ -16,7 +16,7 @@ import {
 import { DangerZone } from "@/components/admin/danger-zone";
 import { HistoryList, type HistoryRow } from "@/components/admin/group-editor";
 import { ButtonRow, HeadingRow, HtmlRow, PhotoRow, PlusMenu, newId } from "@/components/admin/body-editor";
-import { PhotoField } from "@/components/admin/photo-field";
+import { PhotoField, photoDraftProblem, sendPhotoDraft, type PhotoDraft } from "@/components/admin/photo-field";
 import { saveArticleVideo, VideoField, videoDraftProblem, type VideoDraft } from "@/components/admin/video-field";
 import { PhotoLibraryPicker } from "@/components/admin/photo-library-picker";
 import { SaveBar } from "@/components/admin/save-bar";
@@ -83,9 +83,10 @@ interface Draft {
  * time, the main picture (one from the library, or none) and who is named as
  * author. Photos in the text, galleries, lists, quotes and paragraphs with
  * links stay as they are and show as fixed rows, so editing never loses them. Only changed text is sent, and it goes live at once; the
- * history tab puts an earlier version back. A chosen film (VideoField) is one of the unsaved changes and goes out with
- * the same save, first, so a text that fails to save never leaves a film half done. Leaving with unsaved changes asks
- * first; the reload after a save does not (useUnsavedChanges).
+ * history tab puts an earlier version back. A newly uploaded main picture (PhotoField) and a chosen film (VideoField)
+ * are unsaved changes like the text and go out with the same save, first, so a text that fails to save never leaves a
+ * picture or a film half done. Leaving with unsaved changes asks first; the reload after a save does not
+ * (useUnsavedChanges).
  */
 export function ArticleEditor({
   article,
@@ -161,36 +162,75 @@ export function ArticleEditor({
   const [draft, setDraft] = useState(saved);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  /** A main picture uploaded and not saved yet, and whether the save is sending it. */
+  const [hero, setHero] = useState<PhotoDraft | null>(null);
+  const [heroSending, setHeroSending] = useState(false);
   /** A film chosen and not saved yet, and how far its upload has come while saving. */
   const [video, setVideo] = useState<VideoDraft | null>(null);
   const [sending, setSending] = useState<{ percent: number | null } | null>(null);
   const members = photo.members.map((m) => ({ ...m, status: "visible" as const }));
 
+  // The local previews are let go of here, when the picture or the film goes, not by the fields: they are not shown on the history tab.
+  const heroPreview = hero?.preview;
+  useEffect(() => () => void (heroPreview && URL.revokeObjectURL(heroPreview)), [heroPreview]);
+  const videoPreview = video?.preview;
+  useEffect(() => () => void (videoPreview && URL.revokeObjectURL(videoPreview)), [videoPreview]);
+
   const textDirty = JSON.stringify(draft) !== JSON.stringify(saved);
-  const dirty = textDirty || !!video;
+  const dirty = textDirty || !!hero || !!video;
   useUnsavedChanges(dirty);
+
+  const uploadHero = (f: FormData) => {
+    f.set("articleId", article.id);
+    return setArticlePhoto(f);
+  };
 
   const save = () =>
     start(async () => {
       setError(null);
       setDone(null);
-      const videoMissing = video && videoDraftProblem(video, members);
-      if (videoMissing) return setError(videoMissing);
-      // The film first: if it fails, nothing is saved and everything is still in the form to try again.
-      let videoSaved = false;
+      const missing = (hero && photoDraftProblem(hero, members)) || (video && videoDraftProblem(video, members));
+      if (missing) return setError(missing);
+      // The picture and the film first: if one fails, nothing more is saved and everything else is still in the form to try again.
+      const stored: ("bildet" | "videoen")[] = [];
+      /** Something failed after the picture or the film was stored: they are the article's now, and the page shows them as such. */
+      const failed = (message: string) => {
+        if (!stored.length) return setError(message);
+        if (stored.includes("bildet")) {
+          setHero(null);
+          setHeroSending(false);
+        }
+        if (stored.includes("videoen")) {
+          setVideo(null);
+          setSending(null);
+        }
+        announceChange();
+        router.refresh();
+        const what = stored.join(" og ");
+        setError(`${what.charAt(0).toUpperCase()}${what.slice(1)} er lagret, men resten av endringene ble ikke det. ${message}`);
+      };
+      if (hero) {
+        setHeroSending(true);
+        const res = await sendPhotoDraft(hero, uploadHero);
+        if (!res.ok) {
+          setHeroSending(false);
+          return failed(res.error);
+        }
+        stored.push("bildet");
+      }
       if (video) {
         setSending({ percent: null });
         const res = await saveArticleVideo(article.id, video, (percent) => setSending({ percent }));
         if (!res.ok) {
           setSending(null);
-          return setError(res.error);
+          return failed(res.error);
         }
-        videoSaved = true;
-        if (!textDirty) {
-          setDone("Lagret. Endringen er synlig på nettsiden nå.");
-          announceChange();
-          return reloadAfterSave();
-        }
+        stored.push("videoen");
+      }
+      if (stored.length && !textDirty) {
+        setDone("Lagret. Endringen er synlig på nettsiden nå.");
+        announceChange();
+        return reloadAfterSave();
       }
       const texts: Record<number, string> = {};
       for (const [k, v] of Object.entries(draft.texts)) if (v !== saved.texts[Number(k)]) texts[Number(k)] = v;
@@ -221,18 +261,8 @@ export function ArticleEditor({
         publishedAt: canChangeAuthor && article.publishedAt && draft.published !== saved.published ? draft.published : undefined,
       };
       const res = await updateArticle(article.id, edit);
-      if (!res.ok) {
-        if (videoSaved) {
-          // The film is on the article now: it is not an unsaved change any more, and the page shows it as the article's.
-          setVideo(null);
-          setSending(null);
-          announceChange();
-          router.refresh();
-          return setError(`Videoen er lagret, men resten av endringene ble ikke det. ${res.error}`);
-        }
-        return setError(res.error);
-      }
-      setDone(res.changed || videoSaved ? "Lagret. Endringen er synlig på nettsiden nå." : "Ingen endringer å lagre.");
+      if (!res.ok) return failed(res.error);
+      setDone(res.changed || stored.length ? "Lagret. Endringen er synlig på nettsiden nå." : "Ingen endringer å lagre.");
       announceChange();
       // Start over from what is stored: removed and added paragraphs get new positions. Everything is saved, so leaving does not ask.
       reloadAfterSave();
@@ -353,21 +383,28 @@ export function ArticleEditor({
               <Textarea id={leadId} rows={3} value={draft.lead} onChange={(e) => setDraft((d) => ({ ...d, lead: e.target.value }))} aria-invalid={!!leadError} />
             </Field>
 
-            {/* The main picture: uploaded (with who took it, who is in it and their consent), or taken from the library. These act at once, as on a group's page. */}
+            {/* The main picture: an uploaded one (with who took it, who is in it and their consent) goes out with «Lagre og publiser», like the film; one from the library and taking it away act at once. */}
             <PhotoField
               whole
               label="Bilde"
               current={article.hero && { src: article.hero.src, alt: article.hero.alt }}
               photographers={photo.photographers}
               clubName={photo.clubName}
-              people={photo.members.map((m) => ({ ...m, status: "visible" as const }))}
+              people={members}
               showsPeople
-              onUpload={(f) => {
-                f.set("articleId", article.id);
-                return setArticlePhoto(f);
-              }}
+              onUpload={uploadHero}
               onRemove={() => removeArticlePhoto(article.id)}
               onChoose={(photoId) => chooseArticlePhoto(article.id, photoId)}
+              draft={{
+                value: hero,
+                onChange: (d) => {
+                  setHero(d);
+                  // What the save said about the picture may be answered now.
+                  setError(null);
+                },
+                saveLabel: SAVE_LABEL,
+                sending: heroSending,
+              }}
             />
 
             <VideoField
@@ -653,6 +690,7 @@ export function ArticleEditor({
         onSave={save}
         onDiscard={() => {
           setDraft(saved);
+          setHero(null);
           setVideo(null);
           setError(null);
         }}

@@ -23,6 +23,38 @@ export const PHOTO_REVIEW_DAYS = 3;
 export const withoutPhotoConsent = (tagged: Pick<Person, "firstName" | "lastName" | "privacy">[]) =>
   tagged.filter((p) => p.privacy.photoConsent !== "granted").map((p) => `${p.firstName} ${p.lastName}`.trim());
 
+/** The answers asked for a picture chosen for upload (PhotoField), before it can be stored. */
+export interface PhotoAnswers {
+  /** Whether who took it has been chosen. */
+  photographer: boolean;
+  /** Whether the uploader is asked who is in it (pictures that may show people; not places). */
+  asksPeople: boolean;
+  /** How many members were ticked as recognisable, the covered ones included. */
+  tagged: number;
+  noPeople: boolean;
+  /** Names of ticked members without photo consent who are not covered up. */
+  withoutConsent: string[];
+  /** Members to be covered up, and the boxes drawn so far: one for each, so «sladdet» is not claimed without doing it. */
+  covered: number;
+  drawn: number;
+  /** «Alle som kan kjennes igjen på bildet har sagt ja …». */
+  consent: boolean;
+}
+
+/**
+ * Why a chosen picture cannot be stored yet, or null: what «Bruk bildet» waits for, and what the article editor's save
+ * says first when the picture goes out with it. The server checks the answers again.
+ */
+export function photoAnswersProblem(a: PhotoAnswers): string | null {
+  if (!a.photographer) return "Velg hvem som tok bildet.";
+  if (a.withoutConsent.length) return `${a.withoutConsent.join(", ")} har ikke samtykket til bilder. Sladd personen, eller ta personen ut av bildet.`;
+  if (a.covered > a.drawn) return "Dra en boks over hver person som skal sladdes.";
+  if (a.asksPeople && !a.noPeople && a.tagged === 0) return "Si hvem som er med på bildet, eller kryss av for at ingen kan kjennes igjen.";
+  if (!a.noPeople && !a.consent)
+    return a.asksPeople ? "Bekreft at alle som kan kjennes igjen på bildet har sagt ja til at det brukes." : "Bekreft at bildet kan brukes på nettsiden.";
+  return null;
+}
+
 const ADULT_AGE = 18;
 
 /* ─── Photographer ──────────────────────────────────────────────────────── */
