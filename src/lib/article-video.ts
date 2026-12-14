@@ -4,6 +4,9 @@ import type { ArticleVideo, Db } from "./types";
 /**
  * Films on articles (Article.video), shown at the top of the article page in the main picture's place.
  *
+ * A chosen film is one of the editor's unsaved changes: it is shown in the frame, the answers are asked under it, and it
+ * is sent with «Lagre og publiser» together with the rest (no step of its own, videoAnswersProblem says what is missing).
+ *
  * Upload: the browser asks for a signed upload (startArticleVideoUpload in actions.ts, which checks access, type and
  * size), sends the file straight to the club's Supabase storage, and then asks the server to put it on the article
  * (setArticleVideo), with who took it and who is in it. The server checks that the file is where it said, is a film and
@@ -23,6 +26,31 @@ export function videoProblem(contentType: string, bytes: number): string | null 
   if (!isVideoType(contentType)) return "Velg en video i MP4-format, eller en video fra iPhone (MOV).";
   if (!(bytes > 0)) return "Videoen er tom.";
   if (bytes > MAX_VIDEO_BYTES) return `Videoen er for stor (${(bytes / 1_000_000).toFixed(1).replace(".", ",")} MB). Største størrelse er ${MAX_VIDEO_BYTES / 1_000_000} MB.`;
+  return null;
+}
+
+/** The answers asked for a chosen film before it can go on the article. */
+export interface VideoAnswers {
+  /** Whether who filmed it has been chosen. */
+  photographer: boolean;
+  /** How many members were marked as recognisable. */
+  tagged: number;
+  noPeople: boolean;
+  /** «Alle som kan kjennes igjen i videoen har sagt ja …». */
+  consent: boolean;
+  /** Names of the marked members who have not given consent: a film cannot be covered, so it cannot be used with them. */
+  withoutConsent: string[];
+}
+
+/**
+ * Why a chosen film cannot be saved yet, or null. The film goes on the article with «Lagre og publiser», together with
+ * the rest of the editor's changes, so this is what the save says first. The server checks the same again (setArticleVideo).
+ */
+export function videoAnswersProblem(a: VideoAnswers): string | null {
+  if (!a.photographer) return "Velg hvem som filmet videoen.";
+  if (a.withoutConsent.length) return `${a.withoutConsent.join(", ")} har ikke samtykket til bilder og video. Bruk en annen video, eller ta dem bort fra merkingen.`;
+  if (!a.noPeople && a.tagged === 0) return "Si hvem som er med i videoen, eller kryss av for at ingen kan kjennes igjen.";
+  if (!a.noPeople && !a.consent) return "Bekreft at alle som kan kjennes igjen i videoen har sagt ja til at den brukes.";
   return null;
 }
 

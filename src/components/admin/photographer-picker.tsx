@@ -19,6 +19,7 @@ export function PhotographerPicker({
   value,
   onChange,
   clubName,
+  subject = "picture",
 }: {
   id: string;
   options: PhotographerOption[];
@@ -26,6 +27,8 @@ export function PhotographerPicker({
   value: string;
   onChange: (key: string) => void;
   clubName: string;
+  /** A picture (the default) or a film, credited «Video: …» under it. */
+  subject?: "picture" | "video";
 }) {
   const [added, setAdded] = useState<PhotographerOption[]>([]);
   const [adding, setAdding] = useState(false);
@@ -54,7 +57,15 @@ export function PhotographerPicker({
 
   return (
     <div className="grid gap-2">
-      <Field label="Hvem tok bildet?" htmlFor={id} hint={`Står som «Foto: …» under bildet. Vil ikke fotografen krediteres, for eksempel en forelder, velg ${clubName}.`}>
+      <Field
+        label={subject === "video" ? "Hvem filmet?" : "Hvem tok bildet?"}
+        htmlFor={id}
+        hint={
+          subject === "video"
+            ? `Står som «Video: …» under videoen. Vil ikke den som filmet krediteres, for eksempel en forelder, velg ${clubName}.`
+            : `Står som «Foto: …» under bildet. Vil ikke fotografen krediteres, for eksempel en forelder, velg ${clubName}.`
+        }
+      >
         <Select
           id={id}
           value={adding ? "__new__" : value}
@@ -68,7 +79,7 @@ export function PhotographerPicker({
             }
           }}
         >
-          <option value="">Velg fotograf</option>
+          <option value="">{subject === "video" ? "Velg hvem som filmet" : "Velg fotograf"}</option>
           {of("me").map((o) => (
             <option key={choiceKey(o)} value={choiceKey(o)}>
               Meg selv ({o.name})

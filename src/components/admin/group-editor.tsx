@@ -23,6 +23,7 @@ import { Panel } from "@/components/admin/bits";
 import { announceChange } from "@/components/public/live-refresh";
 import { Button } from "@/components/ui/button";
 import { SaveBar } from "@/components/admin/save-bar";
+import { useUnsavedChanges } from "@/components/admin/unsaved-changes";
 import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/field";
 import { Status } from "@/components/ui/primitives";
 import { cn } from "@/lib/cn";
@@ -204,13 +205,8 @@ export function GroupEditor({
   const unsaved = !sameForm(form, stored?.form ?? live);
   const weeklyError = form.weekly.map((r, i) => weeklyRowProblem(r, venues, i + 1)).find(Boolean) ?? null;
 
-  // Leaving with unsaved changes asks first.
-  useEffect(() => {
-    if (!unsaved) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [unsaved]);
+  // Leaving with unsaved changes asks first, and the page is not refreshed under them.
+  useUnsavedChanges(unsaved);
 
   const save = () =>
     start(async () => {

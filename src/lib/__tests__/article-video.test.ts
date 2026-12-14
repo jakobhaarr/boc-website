@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isVideoPathFor, referencedVideos, unreferencedVideos, videoPath, videoProblem } from "../article-video";
+import { isVideoPathFor, referencedVideos, unreferencedVideos, videoAnswersProblem, videoPath, videoProblem, type VideoAnswers } from "../article-video";
 import { buildSeed } from "../data/seed";
 import { trashArticle } from "../deletion";
 import { mergePeople } from "../merge-people";
@@ -38,6 +38,27 @@ describe("videoProblem", () => {
     expect(videoProblem("image/jpeg", 1000)).toMatch(/MP4/);
     expect(videoProblem("video/mp4", 0)).toMatch(/tom/);
     expect(videoProblem("video/mp4", MAX_VIDEO_BYTES + 1)).toMatch(/for stor/);
+  });
+});
+
+describe("what a chosen film needs before it is saved with the article", () => {
+  const answers = (over: Partial<VideoAnswers> = {}): VideoAnswers => ({ photographer: true, tagged: 0, noPeople: true, consent: false, withoutConsent: [], ...over });
+
+  it("is ready with who filmed it and «ingen identifiserbare personer», without the consent box", () => {
+    expect(videoAnswersProblem(answers())).toBeNull();
+  });
+  it("is ready with marked members and their consent confirmed", () => {
+    expect(videoAnswersProblem(answers({ noPeople: false, tagged: 2, consent: true }))).toBeNull();
+  });
+  it("asks who filmed it first", () => {
+    expect(videoAnswersProblem(answers({ photographer: false }))).toMatch(/hvem som filmet/);
+  });
+  it("needs an answer about who is in it, and the consent confirmed for marked members", () => {
+    expect(videoAnswersProblem(answers({ noPeople: false }))).toMatch(/hvem som er med/);
+    expect(videoAnswersProblem(answers({ noPeople: false, tagged: 1 }))).toMatch(/sagt ja/);
+  });
+  it("cannot be used with a marked member without consent, since a film cannot be covered", () => {
+    expect(videoAnswersProblem(answers({ noPeople: false, tagged: 1, consent: true, withoutConsent: ["Kari Nordmann"] }))).toMatch(/^Kari Nordmann har ikke samtykket/);
   });
 });
 
