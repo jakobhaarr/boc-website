@@ -2,7 +2,7 @@
 
 import { ImagePlus, Images, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useId, useMemo, useState, useTransition } from "react";
+import { useId, useMemo, useState, useTransition } from "react";
 import {
   addArticleBodyPhoto,
   chooseArticlePhoto,
@@ -17,9 +17,10 @@ import { DangerZone } from "@/components/admin/danger-zone";
 import { HistoryList, type HistoryRow } from "@/components/admin/group-editor";
 import { ButtonRow, HeadingRow, HtmlRow, PhotoRow, PlusMenu, newId } from "@/components/admin/body-editor";
 import { PhotoField } from "@/components/admin/photo-field";
-import { VideoField } from "@/components/admin/video-field";
+import { saveArticleVideo, VideoField, videoDraftProblem, type VideoDraft } from "@/components/admin/video-field";
 import { PhotoLibraryPicker } from "@/components/admin/photo-library-picker";
 import { SaveBar } from "@/components/admin/save-bar";
+import { reloadAfterSave, useUnsavedChanges } from "@/components/admin/unsaved-changes";
 import { announceChange } from "@/components/public/live-refresh";
 import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -51,6 +52,9 @@ interface ArticleView {
 
 type Tab = "innlegg" | "historikk";
 
+/** The save button, also named where the video field says when a chosen film goes out. */
+const SAVE_LABEL = "Lagre og publiser";
+
 /** A block added in the text, with what is needed to show it (a picture's thumbnail). */
 type DraftInsert = { id: string; afterIndex: number } & (
   | { t: "heading"; text: string }
@@ -79,7 +83,9 @@ interface Draft {
  * time, the main picture (one from the library, or none) and who is named as
  * author. Photos in the text, galleries, lists, quotes and paragraphs with
  * links stay as they are and show as fixed rows, so editing never loses them. Only changed text is sent, and it goes live at once; the
- * history tab puts an earlier version back.
+ * history tab puts an earlier version back. A chosen film (VideoField) is one of the unsaved changes and goes out with
+ * the same save, first, so a text that fails to save never leaves a film half done. Leaving with unsaved changes asks
+ * first; the reload after a save does not (useUnsavedChanges).
  */
 export function ArticleEditor({
   article,
@@ -155,19 +161,37 @@ export function ArticleEditor({
   const [draft, setDraft] = useState(saved);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  /** A film chosen and not saved yet, and how far its upload has come while saving. */
+  const [video, setVideo] = useState<VideoDraft | null>(null);
+  const [sending, setSending] = useState<{ percent: number | null } | null>(null);
+  const members = photo.members.map((m) => ({ ...m, status: "visible" as const }));
 
-  const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  const textDirty = JSON.stringify(draft) !== JSON.stringify(saved);
+  const dirty = textDirty || !!video;
+  useUnsavedChanges(dirty);
 
   const save = () =>
     start(async () => {
       setError(null);
       setDone(null);
+      const videoMissing = video && videoDraftProblem(video, members);
+      if (videoMissing) return setError(videoMissing);
+      // The film first: if it fails, nothing is saved and everything is still in the form to try again.
+      let videoSaved = false;
+      if (video) {
+        setSending({ percent: null });
+        const res = await saveArticleVideo(article.id, video, (percent) => setSending({ percent }));
+        if (!res.ok) {
+          setSending(null);
+          return setError(res.error);
+        }
+        videoSaved = true;
+        if (!textDirty) {
+          setDone("Lagret. Endringen er synlig på nettsiden nå.");
+          announceChange();
+          return reloadAfterSave();
+        }
+      }
       const texts: Record<number, string> = {};
       for (const [k, v] of Object.entries(draft.texts)) if (v !== saved.texts[Number(k)]) texts[Number(k)] = v;
       // Only what was changed is sent: buttons and HTML are left out while they are as they were.
@@ -197,11 +221,21 @@ export function ArticleEditor({
         publishedAt: canChangeAuthor && article.publishedAt && draft.published !== saved.published ? draft.published : undefined,
       };
       const res = await updateArticle(article.id, edit);
-      if (!res.ok) return setError(res.error);
-      setDone(res.changed ? "Lagret. Endringen er synlig på nettsiden nå." : "Ingen endringer å lagre.");
+      if (!res.ok) {
+        if (videoSaved) {
+          // The film is on the article now: it is not an unsaved change any more, and the page shows it as the article's.
+          setVideo(null);
+          setSending(null);
+          announceChange();
+          router.refresh();
+          return setError(`Videoen er lagret, men resten av endringene ble ikke det. ${res.error}`);
+        }
+        return setError(res.error);
+      }
+      setDone(res.changed || videoSaved ? "Lagret. Endringen er synlig på nettsiden nå." : "Ingen endringer å lagre.");
       announceChange();
-      // Start over from what is stored: removed and added paragraphs get new positions.
-      window.location.reload();
+      // Start over from what is stored: removed and added paragraphs get new positions. Everything is saved, so leaving does not ask.
+      reloadAfterSave();
     });
 
   const publishNow = () =>
@@ -339,9 +373,17 @@ export function ArticleEditor({
             <VideoField
               articleId={article.id}
               current={article.video}
+              draft={video}
+              onDraft={(v) => {
+                setVideo(v);
+                // What the save said about the film may be answered now.
+                setError(null);
+              }}
+              sending={sending}
+              saveLabel={SAVE_LABEL}
               photographers={photo.photographers}
               clubName={photo.clubName}
-              people={photo.members.map((m) => ({ ...m, status: "visible" as const }))}
+              people={members}
             />
 
             <div className="grid gap-4">
@@ -611,9 +653,11 @@ export function ArticleEditor({
         onSave={save}
         onDiscard={() => {
           setDraft(saved);
+          setVideo(null);
           setError(null);
         }}
         href={article.href}
+        label={SAVE_LABEL}
       />
     </div>
   );

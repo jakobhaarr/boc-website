@@ -33,6 +33,7 @@ export function PeopleTagger({
   noPeople,
   onChange,
   allowRestricted = true,
+  subject = "picture",
 }: {
   idPrefix: string;
   people: TaggablePerson[];
@@ -45,7 +46,11 @@ export function PeopleTagger({
    * already on the site, they stay locked.
    */
   allowRestricted?: boolean;
+  /** What is being marked: a picture (the default) or a film, which cannot be covered up, so the texts say so. */
+  subject?: "picture" | "video";
 }) {
+  const video = subject === "video";
+  const noneLabel = video ? "Ingen identifiserbare personer i videoen" : "Ingen identifiserbare personer på bildet";
   const [query, setQuery] = useState("");
   const selectable = useMemo(() => people.filter((p) => !p.other && p.status === "visible" && (p.consent === undefined || p.consent === "granted")), [people]);
   const hasOthers = people.some((p) => p.other);
@@ -58,11 +63,18 @@ export function PeopleTagger({
 
   return (
     <fieldset className="grid gap-3">
-      <legend className="t-label font-semibold">Hvem er med på bildet?</legend>
-      <p className="t-small text-ink-3">
-        Velg medlemmene som kan kjennes igjen, eller si at ingen kan det. Merking gjør at klubben senere kan fjerne en person fra bildene. Medlemmer uten samtykke har et skjold. De
-        må tas ut av bildet eller sladdes. En klubbadministrator ser over svaret, men det stopper ikke opplastingen.
-      </p>
+      <legend className="t-label font-semibold">{video ? "Hvem er med i videoen?" : "Hvem er med på bildet?"}</legend>
+      {video ? (
+        <p className="t-small text-ink-3">
+          Velg medlemmene som kan kjennes igjen, eller si at ingen kan det. Merking gjør at klubben senere kan fjerne en person fra videoen. Medlemmer uten samtykke har et skjold.
+          En video kan ikke sladdes, så er de med, må en annen video brukes. En klubbadministrator ser over svaret etterpå.
+        </p>
+      ) : (
+        <p className="t-small text-ink-3">
+          Velg medlemmene som kan kjennes igjen, eller si at ingen kan det. Merking gjør at klubben senere kan fjerne en person fra bildene. Medlemmer uten samtykke har et skjold.
+          De må tas ut av bildet eller sladdes. En klubbadministrator ser over svaret, men det stopper ikke opplastingen.
+        </p>
+      )}
 
       <label
         className={cn(
@@ -71,7 +83,7 @@ export function PeopleTagger({
         )}
       >
         <input type="checkbox" className="mt-0.5 size-[18px] shrink-0 cursor-pointer accent-[var(--action)]" checked={noPeople} onChange={(e) => onChange([], e.target.checked)} />
-        <span className="t-small text-ink">Ingen identifiserbare personer på bildet</span>
+        <span className="t-small text-ink">{noneLabel}</span>
       </label>
 
       {people.length === 0 ? (
@@ -156,7 +168,7 @@ export function PeopleTagger({
           )}
         </div>
       )}
-      {unanswered && <p className="t-small font-medium text-warning">Velg minst ett medlem, eller «Ingen identifiserbare personer på bildet».</p>}
+      {unanswered && <p className="t-small font-medium text-warning">Velg minst ett medlem, eller «{noneLabel}».</p>}
     </fieldset>
   );
 }

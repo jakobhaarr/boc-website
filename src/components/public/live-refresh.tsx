@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { unsaved } from "@/lib/unsaved-changes";
 
 export const CHANGE_CHANNEL = "klubbnettside";
 
@@ -19,6 +20,11 @@ export function announceChange() {
  * the store version. Visitors to the public site poll slowly (they only need
  * to see a change in time); admin polls faster. Each poll is a request to
  * Supabase at most every few seconds (currentVersion).
+ *
+ * While a form on the page has unsaved changes (lib/unsaved-changes.ts) it
+ * waits: a refresh that meets a server error or a newer deploy loads the whole
+ * page again, and the changes would be lost. The first poll after they are
+ * saved or discarded catches up.
  */
 export function LiveRefresh({ version, intervalMs = 3000 }: { version: number; intervalMs?: number }) {
   const router = useRouter();
@@ -31,7 +37,7 @@ export function LiveRefresh({ version, intervalMs = 3000 }: { version: number; i
   useEffect(() => {
     let busy = false;
     const check = async () => {
-      if (busy || document.hidden) return;
+      if (busy || document.hidden || unsaved.any()) return;
       busy = true;
       try {
         const res = await fetch("/api/version", { cache: "no-store" });
@@ -50,7 +56,8 @@ export function LiveRefresh({ version, intervalMs = 3000 }: { version: number; i
     const interval = window.setInterval(check, intervalMs);
     document.addEventListener("visibilitychange", check);
     const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(CHANGE_CHANNEL) : null;
-    bc?.addEventListener("message", () => router.refresh());
+    // Held while something is unsaved; the version poll refreshes once it is not (`known` is still the old version).
+    bc?.addEventListener("message", () => !unsaved.any() && router.refresh());
 
     return () => {
       window.clearInterval(interval);
