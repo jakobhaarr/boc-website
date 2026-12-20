@@ -275,7 +275,9 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
           p(
             "BMX-banen har allerede én til to terminfestede løp i året, regions- og norgescup, i tillegg til lokale løp og klubbmesterskap. Da kommer 100–200 ryttere og 300–500 mennesker i alt. Med en pumptrack i UCI-standard og flere løyper kan parken ta imot større arrangementer, og en dag norgesmesterskap i BMX.",
           ),
-          { type: "quote", content: [text("Vi blir skikkelig gode til å sykle, og hopper og trikser og kjører kjempefort. Det er gøy")], attribution: [text("Et barn, 5 år")] },
+          // From the club's plan for the park (2025) and the masterplan (page 28), both «Hedvig, 5 år». First name and age only,
+          // no surname: Jakob's decision, 21 December 2026.
+          { type: "quote", content: [text("Vi blir skikkelig gode til å sykle, og hopper og trikser og kjører kjempefort. Det er gøy")], attribution: [text("Hedvig, 5 år")] },
         ],
       },
       {
