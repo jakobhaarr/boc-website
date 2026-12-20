@@ -327,9 +327,7 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
         eyebrow: "Delprosjektene",
         title: "Hva skal bygges?",
         blocks: [
-          p(
-            "Parken bygges ut i faser, og delprosjektene kan bygges hver for seg når finansieringen er på plass. Hvert delprosjekt har sin egen del lenger ned på siden:",
-          ),
+          p("Parken bygges ut i faser, og delprosjektene kan bygges hver for seg når finansieringen er på plass. Hvert delprosjekt har sin egen del lenger ned på siden:"),
           ul(
             [a("Terrengsykkelløyper", "#terrengloyper")],
             [a("UCI-pumptrack", "#pumptrack")],
@@ -406,7 +404,9 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
             "En treningssone med luftpute: en rampe i tre gir jevn fart inn mot tre hopp i ulike størrelser, med landing på luftputa.",
             "En progresjonssone med de samme hoppene, men med landing på grus, så rytterne kan ta ferdighetene med seg ut.",
           ),
-          p("En startplattform i midten blir et sosialt samlingspunkt. Freestyleparken er ikke prioritert i anleggsplanen, og må finansieres på andre måter, for eksempel med sponsorer."),
+          p(
+            "En startplattform i midten blir et sosialt samlingspunkt. Freestyleparken er ikke prioritert i anleggsplanen, og må finansieres på andre måter, for eksempel med sponsorer.",
+          ),
         ],
       },
       {
