@@ -357,7 +357,7 @@ export default async function AboutPage() {
                   <h3 className="t-h3">{p.navLabel}</h3>
                   <p className="mt-2 max-w-[48ch] t-small text-ink-2">{p.teaser}</p>
                   <TextLink href={`/klubben/${p.slug}`} className="mt-3 t-small">
-                    {`Les om ${p.navLabel.toLowerCase()}`}
+                    {p.linkLabel ?? "Les mer"}
                   </TextLink>
                 </div>
               ))}
