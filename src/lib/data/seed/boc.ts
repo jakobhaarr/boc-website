@@ -913,7 +913,7 @@ const velodromParticipation: NonNullable<OrgNode["participation"]> = {
 
 /**
  * «Sånn kan du bidra» (/om-klubben/bidra), agreed with Christian Adriaenssens and Anders Anker-Rasch in December 2026. Two
- * schemes, and the page about helping with Bærum Sykkelpark. Dugnader at Tyrifjorden Rundt, Genus Open in terrain and BMX, coaches, team managers and other
+ * schemes, the page about helping with Bærum Sykkelpark and the page about becoming a coach. Dugnader at Tyrifjorden Rundt, Genus Open in terrain and BMX, coaches, team managers and other
  * volunteer work are to come as more ways once the needs are settled; each is one more entry in `ways` (ContributeWay).
  *
  * Checked against the bodies' own pages on 12 December 2026:
@@ -932,7 +932,7 @@ const VIPPS_TAEPP = "https://vipps.no/t%C3%A6ppforlaget";
 
 const CONTRIBUTE: NonNullable<Club["contribute"]> = {
   description:
-    "Slik kan du støtte Bærum og Omegn Cykleklubb: med Grasrotandelen hos Norsk Tipping og Tæpp for laget i Vipps, uten at det koster deg noe ekstra, og med dugnad og støtte til Bærum Sykkelpark.",
+    "Slik kan du støtte Bærum og Omegn Cykleklubb: med Grasrotandelen hos Norsk Tipping og Tæpp for laget i Vipps, uten at det koster deg noe ekstra, med dugnad og støtte til Bærum Sykkelpark, og som trener eller hjelpetrener.",
   lead: [
     "BOC er bygget på fellesskap, frivillighet og sykkelglede. Det finnes mange måter å bidra til klubben på, også uten at det koster deg noe ekstra.",
     "Enten du er medlem, forelder eller bare ønsker å støtte sykkelmiljøet i Bærum, kan små bidrag gjøre en stor forskjell.",
@@ -1015,6 +1015,19 @@ const CONTRIBUTE: NonNullable<Club["contribute"]> = {
       ],
       action: { label: "Slik kan du hjelpe", href: "/klubben/sykkelparken" },
       links: [{ label: "Planene for Bærum Sykkelpark", href: "/klubben/baerum-sykkelpark" }],
+    },
+    // The club's page about becoming a coach (/klubben/bli-trener), linked from here at Jakob's request (21 December 2026).
+    {
+      id: "bli-trener",
+      name: "Bli trener",
+      summary: "For deg som vil være med på treningene.",
+      eyebrow: "Frivillig",
+      title: "Bli trener eller hjelpetrener i BOC",
+      text: [
+        "BOC trenger trenere og hjelpetrenere i alle gruppene. Mange starter som foreldre til et barn som trener, og lærer underveis.",
+        "Du trenger ikke være en erfaren rytter. Klubben gir deg opplæring, og du kan begynne som hjelpetrener sammen med en trener.",
+      ],
+      action: { label: "Slik blir du trener", href: "/klubben/bli-trener" },
     },
   ],
 };
