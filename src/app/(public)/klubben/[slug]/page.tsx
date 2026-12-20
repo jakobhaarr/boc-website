@@ -39,6 +39,13 @@ export default async function InfoPageRoute({ params }: Props) {
   const { club, photos, page, stories } = await findPage((await params).slug);
   if (!page) notFound();
 
+  // The latest news about the page's subject: at the top with newsFirst, else after the sections.
+  const news = page.newsAbout && (
+    <SplitSection id="nyheter" eyebrow="Nyheter" title={page.newsAbout.title} link={{ href: "/nyheter", label: "Alle nyheter" }}>
+      {stories.length ? <StoryAccordion stories={stories} /> : <EmptyState>Ingen nyheter om dette ennå.</EmptyState>}
+    </SplitSection>
+  );
+
   return (
     <>
       <Section className="pb-12 lg:pb-16">
@@ -69,16 +76,13 @@ export default async function InfoPageRoute({ params }: Props) {
           </div>
         </div>
       </Section>
+      {page.newsFirst && news}
       {page.sections.map((s) => (
         <SplitSection key={s.title} id={s.id ?? slugify(s.title)} eyebrow={s.eyebrow} title={s.title}>
           <Blocks blocks={s.blocks} photos={photos} />
         </SplitSection>
       ))}
-      {page.newsAbout && (
-        <SplitSection id="nyheter" eyebrow="Nyheter" title={page.newsAbout.title} link={{ href: "/nyheter", label: "Alle nyheter" }}>
-          {stories.length ? <StoryAccordion stories={stories} /> : <EmptyState>Ingen nyheter om dette ennå.</EmptyState>}
-        </SplitSection>
-      )}
+      {!page.newsFirst && news}
       {page.aside && (
         <Section labelledBy="aside-tittel" tone="sunken" rule="top" className="py-16 lg:py-20">
           <div className="page grid-page gap-y-6">
