@@ -143,6 +143,9 @@ export interface InfoPage {
    * change in the code.
    */
   newsAbout?: { title: string; words: string[] };
+  /** The news (newsAbout) right under the top, before the sections, for a page whose news is what readers come back for
+   *  (Bærum Sykkelpark). Without it the news closes the page. */
+  newsFirst?: boolean;
 }
 
 /**

@@ -237,226 +237,284 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
       },
     ],
   },
+  /* Bærum Sykkelpark. Rewritten 20 December 2026 at the chair's request (Christian Adriaenssens, e-mail that day): the
+     introduction from chapter 3 of the masterplan by Velosolutions (May 2026, pages 42–51), the sub-projects from its
+     pages 84–99, and no budget figures on the page. Grants and sponsor agreements are told as news (titles with
+     «Sykkelpark», listed at the top through newsFirst), and their amounts stay in the news. The backers are named on the
+     page without amounts. One page, with a list of the sub-projects that jumps to each. */
   {
     slug: "baerum-sykkelpark",
-    navLabel: "Bærum Sykkelpark, planene",
+    navLabel: "Bærum Sykkelpark",
     eyebrow: "Anlegg",
-    title: "Bærum Sykkelpark: planene for anlegget",
-    lead: "BOC vil videreutvikle Bærum Sykkelpark til en sentral møteplass for sykkelsporten i Bærum og et nærmiljøtiltak for hele befolkningen. Her er planene for anlegget, delprosjektene og hvor langt arbeidet har kommet.",
-    teaser: "Visjon, delprosjekter og status for utviklingen av Bærum Sykkelpark. Nyheter om finansiering og søknader kommer etter hvert som de blir avklart.",
-    action: { label: "Les hele planen (PDF)", href: "https://spond.com/storage/upload/F6EEC0F9DC58AC9102A8E6089F535006/1763325724_7F0EDD81/BOC_B%C3%86RUM_SYKKELPARK_v2_2025.pdf" },
+    title: "Bærum Sykkelpark",
+    lead: "Ved Bryn skole bygger BOC ut Bærum Sykkelpark til et moderne, inkluderende og bærekraftig sykkelanlegg for hele Bærum. Her er masterplanen for parken, delprosjektene, de som står bak, og hvor langt arbeidet har kommet.",
+    teaser: "Masterplanen, delprosjektene og status for utviklingen av Bærum Sykkelpark, med nyheter om finansiering og støttespillere.",
+    newsFirst: true,
     sections: [
       {
-        id: "introduksjon",
-        title: "Introduksjon",
+        id: "om-parken",
+        eyebrow: "Introduksjon",
+        title: "En sykkelpark for hele Bærum",
         blocks: [
           p(
-            "15. november 2025 var det frist for å sende inn søknad til Bærum Kommune for å få med nye idrettsanlegg i kommunens anleggsplan for 2027 til 2030. Her sendte BOC inn foreløpige planer for sykkelparken. Nedenfor presenteres utdrag av planen som ble sendt til kommunen.",
+            "Terrengsykling vokser raskt, og Bryn i Bærum har alt som skal til for å bli et knutepunkt for sporten i regionen. Området ligger nær boligområder, skoler og idrettsanlegg, og er lett å nå for barn, ungdom og voksne.",
+          ),
+          p(
+            "I dag har klubben et klubbhus og en BMX-bane her, brukt av 70–100 medlemmer tre til fire dager i uken. Terrenggruppa har rundt 120–140 aktive medlemmer, som trener ute i Bærumsmarka, mest på Gullhaug. Etterspørselen er høy, og klubben trenger mer plass. Med en utbygd park kan BOC tilby alt fra sykkelskole for de yngste til organisert trening i terrengsykling, cyclocross og pumptrack.",
           ),
           { type: "photo", photoId: "b-ph-sykkelpark-1" },
+          p(
+            "Parken skal ikke bare være klubbens treningsarena. Den skal være åpen for alle utenom treningstid, fra barn på løpesykkel og sparkesykkel til ungdom og voksne på terrengsykkel og elsykkel. Nær Bryn skole kan den brukes i gymtimer, på SFO og i fritiden, og bli en møteplass for barnefamilier i helger og ferier.",
+          ),
+          p(
+            "Mange terrengsyklister deler i dag stiene med turgåere, joggere og hundeeiere. I sykkelparken blir nedoverløypene bare for sykkel, mens oppoverløypene kan deles med turgåere. Det gir færre konflikter og tryggere stier for alle.",
+          ),
+          p(
+            "BMX-banen har allerede én til to terminfestede løp i året, regions- og norgescup, i tillegg til lokale løp og klubbmesterskap. Da kommer 100–200 ryttere og 300–500 mennesker i alt. Med en pumptrack i UCI-standard og flere løyper kan parken ta imot større arrangementer, og en dag norgesmesterskap i BMX.",
+          ),
+          { type: "quote", content: [text("Vi blir skikkelig gode til å sykle, og hopper og trikser og kjører kjempefort. Det er gøy")], attribution: [text("Et barn, 5 år")] },
         ],
       },
       {
-        id: "visjon-for-omradet",
-        title: "Visjon for området",
+        id: "visjon",
+        eyebrow: "Visjon",
+        title: "Et samlingspunkt for sykkel og aktiv fritid",
         blocks: [
-          p("I tillegg til å bli en trenings- og konkurransearena for organisert idrett ønsker vi at området skal bli:"),
-          ul(
-            'Et utfartsmål for familier som vil ha "skjermpauser" og aktivitet sammen.',
-            "Et område der ungdom møtes på fritiden for aktivitet på to hjul (sykkel, scoot, skateboards)",
-            "Et utvidet aktivitetsområde rundt Bryn skole som kan benyttes av skole/SFO",
+          p(
+            "Visjonen er at Bærum Sykkelpark skal bli et ledende, inkluderende og bærekraftig aktivitetstilbud i Bærum og Oslo-regionen, og en sykkeldestinasjon på Østlandet. Parken skal være for syklister på alle nivåer, og samle sykkelaktiviteten for hele Bærum.",
           ),
-          p("Bærum Sykkelpark skal være et inkluderende og allsidig tilbud for syklister av alle slag samt samle syklister og sykkelaktivitet for hele Bærums befolkning."),
+          p("I tillegg til å være trenings- og konkurransearena for organisert idrett, skal parken bli:"),
+          ul(
+            "et utfartsmål for familier som vil ha en skjermpause og være aktive sammen",
+            "en møteplass for ungdom på fritiden, på sykkel, sparkesykkel eller skateboard",
+            "et utvidet aktivitetsområde for Bryn skole og SFO",
+          ),
+          h("Tre hovedmål"),
+          ul(
+            "Skape og styrke relasjoner: mellom brukerne, skoleelevene, barnefamiliene, klubben, de frivillige og nærmiljøet.",
+            "Være en aktiv møteplass som gir minner for livet: trygt og inkluderende for alle, uansett alder, nivå og bakgrunn.",
+            "Spre glede: morsomme og trygge opplevelser i hverdag og helg, med mestring og fellesskap.",
+          ),
         ],
       },
-      /* From the chair, Christian Adriaenssens, 8 November 2026. He asked for a general presentation, with news as funding,
-         budgets, applications and sponsor agreements are settled. So the applications are named without amounts, and nothing
-         applied for or proposed is said to be granted. Update this section, or publish a post titled «Bærum Sykkelpark: …»
-         (newsAbout below), when something is decided. */
+      {
+        id: "masterplanen",
+        eyebrow: "Masterplanen",
+        title: "En plan for hele parken",
+        blocks: [
+          p(
+            "Velosolutions la i mai 2026 frem en masterplan for Bærum Sykkelpark. Den er rammen for utviklingen de neste årene: et balansert nett av stier, pumptrack og andre sykkelaktiviteter, utformet som en helhet og tilpasset nærmiljøet rundt Bryn skole.",
+          ),
+          h("Utviklingsmålene"),
+          ul(
+            "Et komplett og variert tilbud som trekker både folk i nærmiljøet og besøkende fra nabokommunene, samtidig som grøntområdene tas vare på.",
+            "Morsomme og utfordrende opplevelser for alle nivåer, fra familier og nybegynnere til erfarne utøvere, med løyper og elementer for trening og konkurranser.",
+            "Beste praksis for miljø, sikkerhet og tilgjengelighet, så parken blir en inkluderende møteplass for hele lokalsamfunnet.",
+          ),
+          h("Bærekraft"),
+          ul(
+            "Sosialt: et lavterskeltilbud og en møteplass åpen for alle, som når også dem som ikke driver med organisert idrett. Parken bygger på FNs bærekraftsmål 3 og 11, god helse og bærekraftige lokalsamfunn.",
+            "Økonomisk: parken drives i dag på frivillig innsats, men mer aktivitet kan på sikt gi grunnlag for drift, vedlikehold, kurs og arrangementer.",
+            "Miljø: løyper og anlegg legges med minst mulig inngrep i naturen, med treverk over våte partier, naturlige dreneringsløsninger og vekt på lavt klimaavtrykk.",
+          ),
+          p(
+            "Så langt det lar seg gjøre, blir parken tilrettelagt for brukere med nedsatt funksjons- eller bevegelsesevne. De grønne og blå løypene skal kunne brukes på sittesykkel, med og uten motor, og arenaområdet og rasteplassene får snuplasser.",
+          ),
+        ],
+      },
+      {
+        id: "delprosjektene",
+        eyebrow: "Delprosjektene",
+        title: "Hva skal bygges?",
+        blocks: [
+          p(
+            "Parken bygges ut i faser, og delprosjektene kan bygges hver for seg når finansieringen er på plass. Hvert delprosjekt har sin egen del lenger ned på siden:",
+          ),
+          ul(
+            [a("Terrengsykkelløyper", "#terrengloyper")],
+            [a("UCI-pumptrack", "#pumptrack")],
+            [a("Barnas freestylepark", "#barnas-freestylepark")],
+            [a("Freestylepark", "#freestylepark")],
+            [a("Ferdighetspark og barnas trafikkby", "#ferdighetspark")],
+            [a("Sosialområde med tribune", "#tribune")],
+            [a("Klubbhus", "#klubbhus")],
+            [a("Innendørs BMX-hall", "#bmx-hall")],
+          ),
+        ],
+      },
+      {
+        id: "terrengloyper",
+        eyebrow: "Delprosjekt",
+        title: "Terrengsykkelløyper",
+        blocks: [
+          p(
+            "Et kompakt nett av rundløyper i et avgrenset område ved klubbhuset. Her kan de yngste trene med god oversikt og tryggere rammer enn i skogen, mens elementene er utfordrende nok også for eldre ryttere. Løypene kan kobles sammen til traseer for konkurranser og cyclocross, og fungerer som et tilgjengelig tilbud for familier, fra løpesykkel til terrengsykkel.",
+          ),
+          ul(
+            "Blå flytsti: hovedløypa og den mest tilgjengelige, med brede doseringer, moderate hopp og valgfrie wallrides og dropp.",
+            "Rød terrengløype: brattere og mer teknisk, med større hopp. Her kommer «The Boss», parkens største hopp.",
+            "En jevn stigning fra bunnen av parken til et av de høyeste punktene, for alle syklister, også uten elsykkel.",
+            "Enduro nedoverløype: den lengste utforkjøringen, som sammen med stigningen blir en rundløype for terrengsykling, elsykling og arrangementer.",
+            "Ferdighetsløyper i blått, rødt og svart, med økende teknisk vanskelighetsgrad.",
+            "Familieløype langs elva, lett og universelt utformet.",
+            "Elsykkel-løype: en teknisk og naturskjønn rundløype over broen, med smale partier.",
+          ),
+          p(
+            "Terrengløypene er med i Bærum kommunes anleggsplan for 2027 og 2028. Først bygges hoveddelen av stinettet, med de sørlige løypene, så det tidlig blir et sammenhengende tilbud.",
+          ),
+          p("Støttes av Bærum kommune, Akershus fylkeskommune og Sparebankstiftelsen DNB."),
+        ],
+      },
+      {
+        id: "pumptrack",
+        eyebrow: "Delprosjekt",
+        title: "UCI-pumptrack",
+        blocks: [
+          p(
+            "En pumptrack er en asfaltert bane med kuler og doserte svinger der du får fart ved å «pumpe» med armer og bein, uten å tråkke. Den kan brukes på sykkel, sparkesykkel og skateboard, av barn, ungdom og voksne på alle nivåer.",
+          ),
+          p(
+            "Den nye pumptracken følger standarden til UCI, det internasjonale sykkelforbundet, og blir et konkurranseanlegg for lokale, regionale og nasjonale løp. Den dekker rundt 2 070 kvadratmeter, hovedbanen er 253 meter lang, og opptil 50 kan bruke den samtidig. I tillegg kommer en asfaltert hopplinje for viderekomne, en buet wallride og en slide box for BMX, skateboard og sparkesykkel.",
+          ),
+          p("Banen kan få tidtaking i VORLD-appen fra Velosolutions, som gjør mobilen til tidtaker så du kan følge din egen fremgang og sammenligne deg med andre."),
+          p("Pumptracken er med i Bærum kommunes anleggsplan for 2029."),
+          p("Støttes av Bærum kommune."),
+        ],
+      },
+      {
+        id: "barnas-freestylepark",
+        eyebrow: "Delprosjekt",
+        title: "Barnas freestylepark",
+        blocks: [
+          p(
+            "Et område på rundt 1 060 kvadratmeter der barn og nybegynnere kan øve på balanse, teknikk og kontroll, med elementer i tre og metall på grus og jord. Det er tre nivåer: små tabletop-hopp i grus, litt større hopp i tre, og to mellomstore hopp i trekonstruksjon.",
+          ),
+          p(
+            "En wallride på slutten av hopplinjene styrer flyten trygt. Opphøyde plattformer gir foreldre og tilskuere god oversikt, og parken er koblet til gangveiene, BMX-banen og innkjøringen.",
+          ),
+        ],
+      },
+      {
+        id: "freestylepark",
+        eyebrow: "Delprosjekt",
+        title: "Freestylepark",
+        blocks: [
+          p(
+            "Neste steg etter barnas freestylepark, for viderekomne og erfarne ryttere, på rundt 1 350 kvadratmeter. Et slikt tilbud finnes ikke i Bærum eller i nærheten i dag. Fordi arealet er begrenset, er det lagt vekt på kvalitet og allsidighet fremfor lange hopplinjer.",
+          ),
+          ul(
+            "En treningssone med luftpute: en rampe i tre gir jevn fart inn mot tre hopp i ulike størrelser, med landing på luftputa.",
+            "En progresjonssone med de samme hoppene, men med landing på grus, så rytterne kan ta ferdighetene med seg ut.",
+          ),
+          p("En startplattform i midten blir et sosialt samlingspunkt. Freestyleparken er ikke prioritert i anleggsplanen, og må finansieres på andre måter, for eksempel med sponsorer."),
+        ],
+      },
+      {
+        id: "ferdighetspark",
+        eyebrow: "Delprosjekt",
+        title: "Ferdighetspark og barnas trafikkby",
+        blocks: [
+          p(
+            "Ferdighetsparken er et trygt sted å lære teknikk før du går videre til større stier: dropp, doseringer, steinpartier, smale elementer og wallrides, slik du møter dem i terrenget. Den passer for familier, nybegynnere, kurs og skoler, og leder rett inn i løypenettet.",
+          ),
+          p(
+            "Barnas trafikkby, på rundt 560 kvadratmeter, lærer barn å sykle i trafikken, med kryss, gangfelt, trafikklys og rundkjøringer. Organisasjoner for sykling i Bærum har ønsket seg en slik park, og den kan brukes av skoler, barnehager, SFO og klubben.",
+          ),
+          p("Ferdighetsparken og trafikkbyen er ikke prioritert i anleggsplanen, og må finansieres på andre måter."),
+        ],
+      },
+      {
+        id: "tribune",
+        eyebrow: "Delprosjekt",
+        title: "Sosialområde med tribune",
+        blocks: [
+          p("Delprosjektet dekker tre behov:"),
+          ul(
+            "Et sted å oppholde seg for foreldre og andre som følger barn og unge på trening, i hverdagen og i helgene.",
+            "Tribuner ved BMX-banen. I dag står publikum i en gressbakke i enden av banen, med dårlig utsikt.",
+            "Et start- og målområde for landeveisritt, når den nye veien, kiss and ride og parkeringen for skolen og flerbrukshallen er på plass.",
+          ),
+          p("Under tribunen kan det stå en container til utstyr. Sosialområdet med tribune er med i Bærum kommunes anleggsplan, foreløpig uten år."),
+        ],
+      },
+      {
+        id: "klubbhus",
+        eyebrow: "Delprosjekt",
+        title: "Klubbhus",
+        blocks: [
+          p(
+            "Klubbhuset ble bygget som garderobebygg for kommunens bedriftsidrettslag, og klubben har pusset det opp siden BOC tok det over. Det mangler likevel garderober, toaletter og dusjer, og sosiale rom. Huset trenger ombygging innvendig og et tilbygg.",
+          ),
+          p(
+            "Et nytt klubbhus kan også bli en del av tilbudet til alle i parken, for eksempel med en garasje for utlån av BMX-, dirt- og terrengsykler. Oppvekst Prosjekt har tegnet to utkast: å pusse opp og bygge på dagens hus, eller å rive det og bygge nytt på samme tomt.",
+          ),
+          p("Mulighetsstudien for klubbhuset ble støttet av Sparebankstiftelsen DNB og Norges idrettsforbund gjennom prosjektet «FUTT, fra klubbhus til aktivitetshus»."),
+        ],
+      },
+      {
+        id: "bmx-hall",
+        eyebrow: "Delprosjekt",
+        title: "Innendørs BMX-hall",
+        blocks: [
+          p(
+            "Norgescupen starter tidlig i april, når banene på Østlandet ofte fortsatt er dekket av snø, og europacupen starter enda tidligere. Flere av klubbens ryttere kjører europacup, men de nærmeste innendørsbanene ligger i Sverige og Danmark.",
+          ),
+          p(
+            "En BMX-hall gir trening hele vinteren, flere plasser i sommerhalvåret og et tilbud også for utøvere i enduro, utfor og freeride. Det er ikke satt av plass til hallen innenfor sykkelparken, så den er et eget prosjekt for klubben.",
+          ),
+        ],
+      },
       {
         id: "status",
         eyebrow: "Status",
         title: "Hvor langt har vi kommet?",
         blocks: [
-          p("Slik var status 8. november 2026. Nytt om finansiering, søknader og sponsoravtaler kommer som nyheter, og står nederst på denne siden."),
-          h("Masterplan og prosjektering"),
+          p("Slik var status 20. desember 2026. Nytt om finansiering, søknader og sponsoravtaler kommer som nyheter øverst på denne siden."),
+          h("Plan og prosjektering"),
           ul(
-            "Forprosjektet med Velosolutions ble ferdig i mai 2026, og ga en masterplan for hele parken.",
-            "Det finnes nå oppdaterte tegninger og prisoverslag for alle de sykkelrelaterte delprosjektene.",
-            "Velosolutions arbeider med detaljprosjektering av terrengløypene, og ventet å bli ferdig før jul 2026.",
-            "LINK Landskap er engasjert for byggesøknader og avklaringer rundt reguleringsplanen.",
+            "Reguleringsplanen for området ble vedtatt høsten 2025, samtidig som kommunen bestemte seg for å bygge ny Bryn skole med dobbel flerbrukshall ved siden av klubbhuset. Utbyggingen av parken samordnes med skolen.",
+            "Forprosjektet med Velosolutions ble ferdig i mai 2026, med masterplanen og nye tegninger for alle de sykkelrelaterte delprosjektene.",
+            "Velosolutions arbeider med detaljprosjekteringen av terrengløypene.",
+            "LINK Landskap hjelper klubben med byggesøknader og reguleringsplanen.",
+            "Tilkomstveien ned til snuplassen og parkeringen var planlagt å starte i november 2026.",
           ),
           h("Kommunens anleggsplan"),
+          p("Tre delprosjekter er med i Bærum kommunes anleggsplan for 2027–2030:"),
+          ul("Terrengsykkelløyper, i 2027 og 2028.", "UCI-pumptrack, i 2029.", "Sosialområde med tribune, foreløpig uten år."),
           p(
-            "Tre av delprosjektene er med i forslaget til Bærum kommunes anleggsplan for 2027–2030. Det er et forslag, og tidspunktene kan endre seg når planen behandles politisk.",
+            "De andre delprosjektene ligger i den langsiktige anleggsplanen, etter 2030. Klubben arbeider for å få dem frem i køen, og må finansiere freestyleparken, ferdighetsparken og trafikkbyen på andre måter.",
           ),
-          ul("Terrengløyper, foreslått i 2027 og 2028.", "Pumptrack i UCI-standard, foreslått i 2029.", "Tribune og sosialområde, foreløpig uten tidspunkt."),
-          p("De andre delprosjektene ligger i kommunens langsiktige anleggsplan, etter 2030."),
           h("Finansiering"),
           p(
-            "Klubben har søkt om støtte fra Sparebankstiftelsen DNB og Akershus fylkeskommune, er i dialog med kommunen om spillemidler, og arbeider med private sponsorer for resten. Ingen av disse var avgjort 8. november. Vil du eller bedriften din bidra, les ",
-            a("hvordan du kan støtte sykkelparken", "/klubben/sykkelparken"),
+            "Terrengløypene har fått støtte fra Akershus fylkeskommune, og Peppes Kolsås er ny sponsor for drift og vedlikehold. Klubben søker Sparebankstiftelsen DNB på nytt, er i dialog med kommunen om spillemidler, og arbeider med flere sponsorer.",
+          ),
+          h("Gjort så langt"),
+          p(
+            "I 2025 fikk BMX-banen nytt toppdekke og nye kuler, bygget av We Build Parks Norge, med gratis masser fra Franzefoss og gratis transport fra Alf Johansen AS. Mange foreldre i BMX-gruppa hjalp til. Klubben har også kjøpt et mobilt tidtakersystem som viser mellomtider gjennom hver sving.",
+          ),
+        ],
+      },
+      {
+        id: "stottespillere",
+        eyebrow: "Støttespillere",
+        title: "De som står bak parken",
+        blocks: [
+          p("Sykkelparken blir til med støtte fra disse. Takk!"),
+          h("Sponsor"),
+          ul("Peppes Kolsås: midler øremerket drift og vedlikehold av sykkelparken. Avtalen gir BOC og medlemmene rabatt hos Peppes Kolsås."),
+          h("Offentlig støtte"),
+          ul("Bærum kommune: terrengsykkelløypene og pumptracken i anleggsplanen.", "Akershus fylkeskommune: terrengsykkelløypene."),
+          h("Stiftelser og fond"),
+          ul(
+            "Sparebankstiftelsen DNB: terrengsykkelløypene, utlånssykler og tilhenger til terrenggruppa, tidtakersystemet på BMX-banen, og mulighetsstudien for klubbhuset sammen med Norges idrettsforbund.",
+            "Sparebank 1 Østlandet: landingspute for hopptrening.",
+          ),
+          h("Bidrag til BMX-banen"),
+          ul("Franzefoss: masser til nytt toppdekke.", "Alf Johansen AS: transport."),
+          p(
+            "Vil du eller bedriften din stå bak parken, eller et bestemt delprosjekt? Det er også mulig å kjøpe reklameplass på gjerdene over første og tredje sving på BMX-banen. Skriv til ",
+            a("post@baerumock.no", "mailto:post@baerumock.no?subject=St%C3%B8tte%20til%20B%C3%A6rum%20Sykkelpark"),
             ".",
-          ),
-        ],
-      },
-      {
-        id: "prosjektbakgrunn",
-        title: "Prosjektbakgrunn",
-        blocks: [
-          p(
-            "Bærum og Omegn Cykleklubb (BOC) er en av Norges største sykkelklubber. Medlemstallene varierer mellom 600 og 700 aktive medlemmer der omtrent 200 er barn og unge under 16 år. De senere år har det kommet flere nye medlemmer til klubben og interessen for å starte med sykling blant barn og unge i Bærum er stor. Den samme økningen ser vi også nasjonalt. Dette er en trend som har vart over flere år og som ser ut til å fortsette å øke. Utviklingen av Bærum Sykkelpark er nedfelt i klubbens “Visjoner og Strategier” som et av tiltakene for å spre sykkelglede, og BOC har ambisjoner om å kunne aktivisere minst dobbelt så mange barn i organisert idrett, og forhåpentlig minst like mange i uorganisert aktivitet, i fremtiden. I takt med en økende profesjonalisering, interesse og aktivitet innen sykkelsportens ulike grener, stilles det større krav og forventninger til anlegg.",
-          ),
-          p(
-            "Grunnet den økende aktiviteten innen sykkelsporten i Bærum ønsker vi nå å videreutvikle området med hensyn på terrengsykling og lek på sykkel for barn, unge og voksne. Dette vil gjøre Bærum Sykkelpark til en sentral møteplass for sykkelsporten i Bærum. I tillegg til å bli en treningsarena for klubbens medlemmer vil Bærum Sykkelpark bli et betydelig nærmiljøtiltak, tilgjengelig for områdets og hele Bærums beboere utenom treningstid. Sykkelparken kan bli en naturlig utvidelse av aktivitetsområdet rundt nye Bryn Skole i denne sammenheng.",
-          ),
-          p("Bærum Sykkelpark vil ha ulike brukergrupper og formål, der hoved-brukergrupper og -formål vil være:"),
-          p("Vi ønsker å bygge en sykkelpark som vil stå seg over tid, og ønsker å benytte profesjonelle aktører til byggingen for et best mulig sluttprodukt."),
-          h("Befolkningen som helhet"),
-          p(
-            "Brukergruppen er befolkningen som helhet - anlegget vil til enhver tid være åpent og tilgjengelig for alle som ønsker å bruke det til sykkelaktivitet. Enkelte av de ønskede elementene vil også være egnet for bruk av sparkesykler (scoot), skateboards, løpesykler m.m. Bærum Sykkelpark blir allerede i dag blir brukt av mange barnefamilier i helger og ferier. Med fremveksten av elsykler og sykler tilpasset de med nedsatt funksjonsevne, vil anlegget være et bredt tilbud for mange som ønsker fysisk aktivitet. En videreutvikling av sykkelparken vil gjøre anlegget enda mer attraktivt som sykkel- og aktivitets destinasjon for familier og barn og unge.",
-          ),
-          { type: "quote", content: [text("Vi blir skikkelig gode til å sykle, og hopper og trikser og kjører kjempefort. Det er gøy")], attribution: [text("Et barn, 5 år")] },
-          p(
-            "Det er gunstig for barn og unge at det er mye aktivitet og lek på sykkel. Det er viktig at barn og unge utvikler seg gjennom et høyt aktivitetsnivå og får bevegelses-utfordringer fra variert lek på sykkelen. En sykkelpark slik den planlegges på Bryn vi bidra til å legge til rette for at barn og unge får oppleve glede og mestring og blir glade i å være i aktivitet.",
-          ),
-          p(
-            "Det er et mål å stimulere til at flere benytter sykkel som fremkomstmiddel for å komme seg til skolen eller til trening i den planlagte flerbrukshallen, fremfor kjøring med bil. Bryn Skole kan, med sykkelparken like ved siden av, bli en foregangsskole i så måte. Vi ser for oss bruk av sykkelparken både i gymtimene og i skolens SFO aktiviteter. På fritiden og i helger ser vi for oss at sykkelparken vil stimulere til aktivitet og et levende miljø rundt skolen og flerbrukshallen som vil være positivt for nærmiljøet. Ettersom det ikke finnes noe tilsvarende anlegg i den størrelsesorden vi her planlegger i mer enn en times kjøretur fra Oslo/Bærum vil potensielle brukere ikke bare komme fra nærområdet, men også fra våre nabokommuner.",
-          ),
-          h("Organisert idrett"),
-          p(
-            "Vi har i dag klubbhus og BMX Racing bane i Bærum Sykkelpark. BMX-banen brukes til BMX trening 3-4 dager i uken av 70-100 aktive BMX syklister. Det er stor pågang på treningene og klubben ser allerede et behov for å øke tilbudet. Med videreutvikling av Bærum Sykkelpark vil klubben også kunne tilby alt fra Sykkelskole for de aller yngste til mer organisert idrett innenfor terrengsykling, cyclocross og pumptrack i Sykkelparken.",
-          ),
-          h("Konkurransearena"),
-          p(
-            "BMX banen benyttes til NCF terminfestede løp en til to ganger per sesong (Regions- og NorgesCup ritt) i tillegg til lokale løp og klubbmesterskap. Disse arrangementene trekker mellom 100 og 200 deltakere, og med foresatte og publikum blir det fort mellom 300 og 500 personer på området. Vi ønsker å utvikle dagens anlegg slik at det en dag kan arrangeres norgesmesterskap i BMX Racing på banen vår.",
-          ),
-          p(
-            "De ønskede utvidelsene av sykkelparken vil gi klubben mulighet til å arrangere konkurranser i pumptrack, terrengsykling/rundbane og cyclocross på området, i tillegg til BMX Racing. I planene ligger det også ønske om mulighet for start- og målområde for landeveis tur-ritt på området. Dette vil bety svært mye for klubbens videre aktivitet.",
-          ),
-        ],
-      },
-      {
-        id: "status-og-videre-tidsplan",
-        title: "Tidsplanen i november 2025",
-        blocks: [
-          p(
-            "BOC gjennomførte i 2023 en forstudie for Bærum Sykkelpark etter å ha invitert 3 aktører til å levere skisseprosjekter. Fra skisseprosjektene var det Velosolutions Scandinavia som best besvarte klubbens ønsker og visjoner for anlegget, og som dermed fikk oppgaven med å utarbeide forstudien.",
-          ),
-          p(
-            "Velosolutions Scandinavia har levert tilbud på prosjektering av sykkelparken, men BOC har utsatt oppstart av denne i påvente av behandlingen av reguleringsplanen. Forprosjektet vil omfatte utforming av delprosjektene pumptrack, terrengløyper, hopp/dirt-park og trafikk-/ferdighetspark.",
-          ),
-          p(
-            "Parallelt med utviklingen av sykkelparken ønsker BOC å utvikle klubbhuset. Det har derfor vært gjennomført en mulighetsstudie for utvikling av klubbhuset i samarbeid med Oppvekst Prosjekt. Studien har vært finansiert av NIF og DNB Sparebankstiftelsen prosjektet “FUTT – fra klubbhus til aktivitetshus”.",
-          ),
-          p("Som neste steg vurderes det å utarbeide en konseptvalgsutredning (KVU) med teknisk vurdering av eksisterende byggning, etterfulgt av en prosjekteringsfase."),
-          p(
-            "Disse forprosjektene vil gi grunnlag for videre definisjon av delprosjektene både med tanke på utforming, budsjetter og finansieringsplan til lett rullering av anleggsplanen i 2027 (first 15. Februar 2027), men med ambisjon om å ha dette klart tidligere slik at delprosjekter eventuelt kan igangsettes tidligere dersom muligheten byr seg for dette. Målsetningen er derfor å ha grunnlag på plass for ett eller flere delprosjekter til frist for søknad om spillemidler 15.10.2026.",
-          ),
-          p("Foreløpig plan for realisering blir dermed i perioden fra 2. halvdel av 2026 som tidligste mulige oppstart og med håp om å ha alt på plass i løpet av 2030."),
-          p(
-            "Delprosjektene vil kunne realiseres uavhengig av hverandre, men bør prosjekteres som en helhet og med dialog med BK Eiendom sin projektgruppe for Bryn skole for best mulig koordinering av planer og utforming av området.",
-          ),
-          { type: "photo", photoId: "b-ph-sykkelpark-2" },
-          p(
-            "Delprosjektene vil, når forprosjekteringen er gjennomført, kunne realiseres uavhenging av hverandre. Dette gir fleksibilitet i forhold til finansieringsplan og gjennomføring av de enkelte tiltakene. Delprosjektene er derfor spilt inn som separate prosjekter til Bærum Kommunes anleggsplan for perioden 2027 til 2030 og inkluderer.",
-          ),
-          ul(
-            "Pumptrack",
-            "Terrengsykkel-løyper",
-            "Hopplinjer/Dirt-park",
-            "Trafikkpark/ferdighetspark",
-            "Tribune og sosial-område og asfaltert tilkomst",
-            "BMX/dirt-hall",
-            "Klubbhus",
-          ),
-          { type: "photo", photoId: "b-ph-sykkelpark-3" },
-        ],
-      },
-      {
-        id: "status-arsmotet-2026",
-        title: "Status ved årsmøtet i mars 2026",
-        blocks: [
-          p("Dette er status slik årsberetningen for 2025 beskrev den til årsmøtet i mars 2026. Det som har skjedd siden, står under «Hvor langt har vi kommet?» lenger opp."),
-          h("Regulering og anleggsplan"),
-          ul(
-            "Kommunen vedtok i 2025 å bygge ny skole med dobbel flerbrukshall på tomten ved siden av klubbhuset. Da kunne reguleringsplanen fullføres, og den ble vedtatt i kommunestyret høsten 2025. Dermed er det avklart hvilke arealer BOC får bruke, og hvilke rammer som gjelder.",
-            "I oktober 2025 ble alle sju delprosjektene sendt inn til Bærum kommunes anleggsplan, etter anbefaling fra Bærum Idrettsråd og Idrett og Bad. Planforslagene skulle behandles politisk i løpet av 2026.",
-            "Forprosjektet sammen med Velosolutions var utsatt i påvente av reguleringen. Midlene årsmøtet satte av til det er øremerket, og planen var å starte første kvartal 2026.",
-            "Neste frist for søknad om spillemidler var 15. oktober 2026.",
-          ),
-          h("Klubbhuset"),
-          p(
-            "Mulighetsstudien for klubbhuset ble gjennomført fra juni til november 2025, med 100 000 kroner fra DNB Sparebankstiftelsen og Norges Idrettsforbund gjennom prosjektet «FUTT, fra klubbhus til aktivitetshus». Den inkluderte en brukerundersøkelse blant medlemmer og gruppestyrer. Neste steg er en konseptvalgsutredning.",
-          ),
-          h("Støtte klubben har fått"),
-          ul(
-            "550 000 kroner fra Sparebankstiftelsen til terrengløyper (tildelt 2024, utbetales etter prosjektet). BOC vil ta en dialog om å utvide det til alle delprosjektene i planen for Bærum Sykkelpark.",
-            "100 000 kroner fra DNB Sparebankstiftelsen til utlånssykler for nye terrengmedlemmer, og 50 000 kroner til en sykkeltilhenger for terrenggruppen.",
-            "40 000 kroner fra DNB Sparebankstiftelsen til det mobile tidtakersystemet på BMX-banen, i tillegg til søknad om spillemidler for en tredjedel av kostnaden.",
-            "15 000 kroner fra Sparebank 1 Østlandet til landingspute for hopptrening.",
-            "30 000 kroner til bedre adkomst til klubbhuset for rullestolbrukere, og 20 000 kroner til inkludering i idretten gjennom sykkelskole.",
-          ),
-          h("Det som allerede er gjort på banen"),
-          p(
-            "I 2025 ble toppdekket på BMX-banen skiftet og kulene formet på nytt. Arbeidet ble gjort av We Build Parks Norge, Velosolutions' norske selskap, med gratis masser fra Franzefoss og gratis transport fra Alf Johansen AS. Mange foreldre i BMX-gruppen hjalp til med koordinering, vanning og kosting. Klubben har også kjøpt et mobilt tidtakersystem, som viser mellomtider på hver rett strekning og gjennom hver sving.",
-          ),
-          p("Sponsorer som vil støtte vedlikehold og utvikling av parken, kan kjøpe reklameplass på gjerdene over første og tredje sving på BMX-banen."),
-        ],
-      },
-      {
-        id: "delprosjektene",
-        title: "De syv delprosjektene",
-        blocks: [
-          p(
-            "Slik står delprosjektene i planen fra november 2025. Tallene er foreløpige anslag i kroner, med mva. Forprosjektet i 2026 har gitt nye prisoverslag, så tallene her er ikke de siste. Hvert delprosjekt kan realiseres uavhengig av de andre. Til sammen er anslaget cirka 54,6 millioner kroner, hvorav 6,5 millioner er regnet som spillemidler.",
-          ),
-          h("1. Pumptrack"),
-          p(
-            "En ny pumptrack i UCI-standard, som kan brukes til både trening og konkurranser, og med elementer for freestyle, scoot og skateboard. Den er tenkt som et signalprosjekt for hele parken, og plasseres på grusplassen mellom BMX-banen og den kommende flerbrukshallen. Dagens pumptrack er populær blant barn og unge, men for liten til konkurranser. Planlagt 2027, eller 2026 hvis finansieringen kommer på plass tidligere.",
-          ),
-          ul("Anslått kostnad: 12,5 millioner kroner.", "Spillemidler 1,0 million, Bærum kommune 11,0 millioner og egenandel fra BOC 0,5 million."),
-          h("2. Terrengløyper"),
-          p(
-            "En terreng- og rundbaneløype ved klubbhuset, med mulighet for cyclocross. Her kan de yngste trene under oversikt, og løypa blir et trygt utfartsmål for familier og et sted for breddearrangementer. Stiene legges med lite inngrep, i hovedsak i samme spor som høyspentlinjen, innenfor reguleringsplanens regler for naturmangfold. Planlagt 2027 til 2028.",
-          ),
-          ul(
-            "Anslått kostnad: 11,0 millioner kroner.",
-            "Spillemidler 1,05 millioner, Bærum kommune 4,0 millioner, egenandel fra BOC 1,0 million og 4,95 millioner fra tildelinger og sponsorer.",
-          ),
-          h("3. Hopplinjer og dirt-park"),
-          p(
-            "Hopplinjer og dirt-hopp for eldre og mer erfarne ryttere, som et steg opp fra terrengløypene, pumptracken og BMX-banen. Det finnes ikke et slikt tilbud i Bærum i dag. Arealet er mindre enn først tenkt, fordi området nord for BMX-banen nå er regulert til parkering for Bryn skole og flerbrukshallen. Planlagt 2028 til 2029, avhengig av arbeidene med vei og parkering.",
-          ),
-          ul("Anslått kostnad: 3,56 millioner kroner.", "Spillemidler 0,35 million, egenandel fra BOC 0,5 million og 2,71 millioner fra tildelinger og sponsorer."),
-          h("4. Trafikkpark og ferdighetspark"),
-          p(
-            "En park for grunnleggende sykkelferdigheter og trafikkopplæring, ønsket av NAF Bærum og andre syklistorganisasjoner. Den kan brukes av skoler, barnehager, SFO og sykkelklubben, til sykkelskole og kurs. Den plasseres på det asfalterte området som tidligere var basketballbane. Planen forutsetter at kommunen bygger den. Planlagt 2028 til 2029.",
-          ),
-          ul("Anslått kostnad: 10,0 millioner kroner, som kan ende under dette.", "Spillemidler 0,4 million og kommunale midler 9,6 millioner."),
-          h("5. Sosialområde med tribune og asfaltert tilkomst"),
-          p(
-            "Et oppholdsområde med bord og benker for foreldre og besøkende, publikumstribune ved BMX-banen, og et start- og målområde for landeveisritt når den nye veien og parkeringen for skolen er anlagt. Mye kan gjøres på dugnad. Planlagt 2026 til 2027.",
-          ),
-          ul(
-            "Materialer cirka 0,22 million kroner, og med dugnadsarbeid regnet inn en total verdi på 0,77 million.",
-            "Spillemidler 0,11 million og egenandel eller sponsorer 0,11 million.",
-          ),
-          h("6. BMX- og dirt-hall"),
-          p(
-            "En hall med 4-spors BMX-bane for trening gjennom vinteren. Norgescup starter i begynnelsen av april, da BMX-banen ofte fortsatt er dekket av snø, og flere av klubbens ryttere kjører Europacup. Nærmeste haller ligger i Sverige og Danmark. Hallen gir også plass til flere barn og unge i sommerhalvåret. Planlagt 2028 til 2029.",
-          ),
-          ul(
-            "Anslått kostnad: 5,48 millioner kroner.",
-            "Spillemidler 1,5 millioner, Bærum kommune 1,5 millioner, egenandel fra BOC 1,0 million og 1,48 millioner fra tildelinger og sponsorer.",
-          ),
-          h("7. Klubbhus"),
-          p(
-            "Et påbygg på klubbhuset, som opprinnelig er et teknisk bygg for kommunen. Behovene er garderober, toalett og dusj, bedre lager og verksted, styrkerom og spinningsal, kjøkken og kiosk, utleielokaler og sosiale soner for ungdom og foreldre. En mulighetsstudie er gjort sammen med Oppvekst Prosjekt, støttet av DNB Sparebankstiftelsen og NIF gjennom prosjektet «FUTT, fra klubbhus til aktivitetshus». Planlagt 2029 til 2030.",
-          ),
-          ul(
-            "Anslått kostnad: 11,25 millioner kroner.",
-            "Spillemidler 2,1 millioner, Bærum kommune 2,5 millioner, egenandel fra BOC 1,0 million og 5,65 millioner fra tildelinger og sponsorer.",
           ),
         ],
       },
@@ -4987,6 +5045,68 @@ const norgescupBmx: Block[] = [
 ];
 
 const NEWS: NewsInput[] = [
+  /* Three posts about Bærum Sykkelpark from the chair's e-mail of 20 December 2026 (Christian Adriaenssens), which asked for
+     them on the front page and at the top of the park's page. «Sykkelpark» in each title puts them on that page
+     (InfoPage.newsAbout). The amounts are his. */
+  {
+    id: "b-a-sykkelpark-anleggsplan",
+    slug: "sykkelparken-i-anleggsplanen-2027-2030",
+    nodeId: "b-boc",
+    title: "Bærum Sykkelpark: terrengløyper, tribune og pumptrack er med i kommunens anleggsplan",
+    lead: "Tre av delprosjektene i Bærum Sykkelpark er med i Bærum kommunes anleggsplan for 2027–2030, og terrengløypene får de første kommunale midlene allerede i 2027.",
+    body: [],
+    blocks: [
+      p("Terrengsykkelløypene, sosialområdet med tribune og UCI-pumptracken i Bærum Sykkelpark er med i Bærum kommunes anleggsplan for 2027–2030."),
+      ul(
+        "Terrengsykkelløypene får 2 millioner kroner fra kommunen i 2027 og 1 million kroner i 2028.",
+        "UCI-pumptracken ligger inne med 3 millioner kroner i 2029.",
+        "Sosialområdet med tribune er med i planen, foreløpig uten år.",
+      ),
+      p(
+        "De andre delprosjektene ligger i kommunens langsiktige plan, og klubben arbeider for å få dem frem i køen. Les mer om ",
+        a("planene for Bærum Sykkelpark", "/klubben/baerum-sykkelpark"),
+        ".",
+      ),
+    ],
+    author: "bu-jakob",
+    date: "2026-12-20",
+    photo: "b-ph-sykkelpark-1",
+    home: true,
+  },
+  {
+    id: "b-a-sykkelpark-fylkeskommunen",
+    slug: "stotte-fra-akershus-fylkeskommune-til-terrengloypene",
+    nodeId: "b-boc",
+    title: "Bærum Sykkelpark: 1,4 millioner kroner fra Akershus fylkeskommune til terrengløypene",
+    lead: "Akershus fylkeskommune støtter terrengsykkelløypene i Bærum Sykkelpark med 1,4 millioner kroner.",
+    body: [],
+    blocks: [
+      p(
+        "Klubben søkte Akershus fylkeskommune om støtte til inkluderende idrettsanlegg, og har fått 1,4 millioner kroner til terrengsykkelløypene i Bærum Sykkelpark. Løypene skal gi barn og unge et trygt og oversiktlig sted å trene, og blir et tilbud for hele nærmiljøet.",
+      ),
+      p("Søknaden til Sparebankstiftelsen DNB nådde dessverre ikke opp denne gangen. Klubben søker på nytt før neste frist i februar."),
+      p("Les mer om ", a("terrengsykkelløypene og de andre delprosjektene", "/klubben/baerum-sykkelpark#terrengloyper"), "."),
+    ],
+    author: "bu-jakob",
+    date: "2026-12-20",
+    home: true,
+  },
+  {
+    id: "b-a-sykkelpark-peppes",
+    slug: "peppes-kolsas-ny-sponsor-for-sykkelparken",
+    nodeId: "b-boc",
+    title: "Peppes Kolsås blir sponsor for Bærum Sykkelpark",
+    lead: "Peppes Kolsås støtter drift og vedlikehold av Bærum Sykkelpark, og BOC-medlemmer får rabatt i restauranten.",
+    body: [],
+    blocks: [
+      p("Peppes Kolsås har inngått en sponsoravtale med BOC. Midlene er øremerket drift og vedlikehold av Bærum Sykkelpark."),
+      p("Avtalen gir også BOC og medlemmene våre rabattert pris hos Peppes Kolsås. Tusen takk til Peppes Kolsås for at dere vil være med og bygge sykkelmiljøet i Bærum!"),
+      p("Vil du eller bedriften din også støtte parken? Se ", a("de som står bak sykkelparken", "/klubben/baerum-sykkelpark#stottespillere"), "."),
+    ],
+    author: "bu-jakob",
+    date: "2026-12-20",
+    home: true,
+  },
   {
     id: "b-a-norgescup-bmx",
     slug: "sammenlagt-norgescupen-bmx-2026",
