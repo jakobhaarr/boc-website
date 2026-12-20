@@ -106,6 +106,7 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
     slug: "politiattest",
     logo: { src: "/logos/politiet.svg", alt: "Politiet", width: 3652, height: 1068 },
     navLabel: "Politiattest",
+    linkLabel: "Slik søker du om politiattest",
     eyebrow: "Politiattest",
     title: "Slik søker du om og deler politiattest",
     lead: "Med Digipost søker du om politiattest og viser den til idrettslaget digitalt. Det skjer i fire steg: samtykke i Min idrett, søknad hos politiet, deling fra Digipost og godkjenning av rollen.",
@@ -195,6 +196,7 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
     slug: "idrettsstipend",
     illustration: { kind: "stipend", amount: "Pott på inntil 150 000 kroner" },
     navLabel: "Idrettsstipend",
+    linkLabel: "Les om idrettsstipendet",
     eyebrow: "BOC Idrettsstipend",
     title: "Idrettsstipend for unge talenter",
     lead: "BOC deler ut et idrettsstipend til unge talenter under 25 år som deltar i internasjonale konkurranser, og som gjennom aktiviteter og resultater gjør klubben synlig, gir den positiv omtale og bidrar til rekruttering. Stipendet er en oppfordring til å satse videre neste sesong.",
@@ -245,6 +247,7 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
   {
     slug: "baerum-sykkelpark",
     navLabel: "Bærum Sykkelpark",
+    linkLabel: "Les om Bærum Sykkelpark",
     eyebrow: "Anlegg",
     title: "Bærum Sykkelpark",
     lead: "Ved Bryn skole bygger BOC ut Bærum Sykkelpark til et moderne, inkluderende og bærekraftig sykkelanlegg for hele Bærum. Her er masterplanen for parken, delprosjektene, de som står bak, og hvor langt arbeidet har kommet.",
@@ -529,6 +532,7 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
   {
     slug: "sykkelparken",
     navLabel: "Støtt Sykkelparken",
+    linkLabel: "Slik kan du støtte sykkelparken",
     eyebrow: "Dugnad og støtte",
     title: "Hjelp oss med Bærum Sykkelpark",
     lead: "Bærum Sykkelpark er klubbens anlegg for BMX og terreng, og et sted der barn og unge kan leke på sykkel også utenom treningene. Å gjøre parken ferdig er et av klubbens fire hovedmål, og det skjer med dugnad og penger fra medlemmer og de som er glad i sykling i Bærum.",
@@ -601,6 +605,7 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
   {
     slug: "bli-trener",
     navLabel: "Bli trener",
+    linkLabel: "Slik blir du trener",
     eyebrow: "Frivillig",
     title: "Bli trener eller hjelpetrener i BOC",
     lead: "BOC trenger trenere og hjelpetrenere i alle gruppene. Mange starter som foreldre til et barn som trener, og lærer underveis. Klubben vil gi deg opplæring, og at flere får trenerkompetanse er et av klubbens uttalte mål.",
@@ -666,6 +671,7 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
   {
     slug: "beredskapsplan",
     navLabel: "Beredskapsplan",
+    linkLabel: "Les beredskapsplanen",
     eyebrow: "Beredskap",
     title: "BOCs beredskapsplan",
     lead: "Hva du bør ha med, hvem som leder og hvem som ringer hvem hvis noe skjer på trening, i ritt eller på tur, hjemme eller i utlandet. Planen er en anbefaling, og den gjelder alle aktiviteter med klubben.",
@@ -907,7 +913,7 @@ const velodromParticipation: NonNullable<OrgNode["participation"]> = {
 
 /**
  * «Sånn kan du bidra» (/om-klubben/bidra), agreed with Christian Adriaenssens and Anders Anker-Rasch in December 2026. Two
- * schemes for now. Dugnader at Tyrifjorden Rundt, Genus Open in terrain and BMX, coaches, team managers and other
+ * schemes, and the page about helping with Bærum Sykkelpark. Dugnader at Tyrifjorden Rundt, Genus Open in terrain and BMX, coaches, team managers and other
  * volunteer work are to come as more ways once the needs are settled; each is one more entry in `ways` (ContributeWay).
  *
  * Checked against the bodies' own pages on 12 December 2026:
@@ -925,7 +931,8 @@ const NT_RECIPIENT = "https://www.norsk-tipping.no/grasrotandelen/mottaker/98406
 const VIPPS_TAEPP = "https://vipps.no/t%C3%A6ppforlaget";
 
 const CONTRIBUTE: NonNullable<Club["contribute"]> = {
-  description: "Slik kan du støtte Bærum og Omegn Cykleklubb uten at det koster deg noe ekstra: med Grasrotandelen hos Norsk Tipping og Tæpp for laget i Vipps.",
+  description:
+    "Slik kan du støtte Bærum og Omegn Cykleklubb: med Grasrotandelen hos Norsk Tipping og Tæpp for laget i Vipps, uten at det koster deg noe ekstra, og med dugnad og støtte til Bærum Sykkelpark.",
   lead: [
     "BOC er bygget på fellesskap, frivillighet og sykkelglede. Det finnes mange måter å bidra til klubben på, også uten at det koster deg noe ekstra.",
     "Enten du er medlem, forelder eller bare ønsker å støtte sykkelmiljøet i Bærum, kan små bidrag gjøre en stor forskjell.",
@@ -994,6 +1001,20 @@ const CONTRIBUTE: NonNullable<Club["contribute"]> = {
         { label: "Personvernerklæringen til Vipps", href: "https://vipps.no/personvern" },
       ],
       note: "Deltakelse er frivillig, krever medlemskap i Vipps VIP og har en aldersgrense på 18 år. Vipps behandler opplysninger om deltakelsen din. BOC får ikke informasjon om hvem som støtter klubben eller hva du kjøper.",
+    },
+    // The club's own page about helping with the park (/klubben/sykkelparken), linked from here at Jakob's request (20 December 2026).
+    {
+      id: "sykkelparken",
+      name: "Bærum Sykkelpark",
+      summary: "For deg som vil hjelpe med dugnad, penger eller ideer.",
+      eyebrow: "Dugnad og støtte",
+      title: "Hjelp oss med Bærum Sykkelpark",
+      text: [
+        "Bærum Sykkelpark er klubbens anlegg for BMX og terreng, og et sted der barn og unge kan leke på sykkel også utenom treningene. Parken bygges ut stykke for stykke, med dugnad og penger fra medlemmer, bedrifter og alle som er glad i sykling i Bærum.",
+        "Du kan hjelpe med dugnad i parken, med penger, eller med kunnskap om for eksempel anleggsarbeid og søknader.",
+      ],
+      action: { label: "Slik kan du hjelpe", href: "/klubben/sykkelparken" },
+      links: [{ label: "Planene for Bærum Sykkelpark", href: "/klubben/baerum-sykkelpark" }],
     },
   ],
 };

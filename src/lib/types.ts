@@ -124,6 +124,9 @@ export interface InfoPage {
   slug: string;
   /** Its name in the footer and on Om klubben. */
   navLabel: string;
+  /** The link to the page from its card on Om klubben, a whole phrase with names spelled as names («Les om Bærum Sykkelpark»,
+   *  «Slik blir du trener»). Without it the card says «Les mer». */
+  linkLabel?: string;
   eyebrow: string;
   title: string;
   lead: string;
