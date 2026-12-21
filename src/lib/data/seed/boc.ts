@@ -102,8 +102,8 @@ const ul = (...items: (string | Inline[])[]): Block => ({ type: "list", items: i
 const ol = (...items: (string | Inline[])[]): Block => ({ ...(ul(...items) as Extract<Block, { type: "list" }>), ordered: true });
 
 /* Bærum Sykkelpark's backers, shown as logos on the park page (InfoSection.sponsors), each linked to its own site as Christian asked
-   (21 December 2026). Logos are in sponsor-logos.tsx; Sparebankstiftelsen DNB and Sparebank 1 Østlandet have none yet and are
-   left out of the rows (they stay in the text). Alf Johansen AS: alfjohansen.no forwards to alfj.no. */
+   (21 December 2026). Logos are in sponsor-logos.tsx; every backer now has one (Jakob sent
+   the last two, 21 December 2026). Alf Johansen AS: alfjohansen.no forwards to alfj.no. */
 /** The masterplan for Bærum Sykkelpark by Velosolutions (May 2026), shared from the club's OneDrive. */
 const MASTERPLAN_URL = "https://1drv.ms/b/c/17192c71f79c31f4/IQAwayujk_g1QqsfUwFLGlqEAbDJ5Vmb9P4GaTMRHD7PKeg?e=fKlwoO";
 
@@ -353,6 +353,84 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
         ],
       },
       {
+        id: "tidslinje",
+        eyebrow: "Tidslinje",
+        title: "Fra BMX-bane til sykkelpark",
+        // Only dates the page and the masterplan give (status 20 December 2026, the news of that day, masterplan p. 82); no
+        // amounts, as Christian asked. Asked for by Jakob, 21 December 2026.
+        blocks: [p("Det som er gjort, og det som er planlagt. Trykk på et punkt for å lese mer.")],
+        timeline: [
+          {
+            when: "2025",
+            title: "Ny overflate på BMX-banen",
+            text: "BMX-banen fikk nytt toppdekke og nye kuler, bygget av We Build Parks Norge, med gratis masser fra Franzefoss og gratis transport fra Alf Johansen AS. Mange foreldre i BMX-gruppa hjalp til. Klubben kjøpte også et mobilt tidtakersystem som viser mellomtider gjennom hver sving.",
+            state: "done",
+            href: "#stottespillere",
+            linkLabel: "Se hvem som bidro",
+          },
+          {
+            when: "Høsten 2025",
+            title: "Reguleringsplanen vedtatt",
+            text: "Reguleringsplanen for området ble vedtatt, samtidig som kommunen bestemte seg for å bygge ny Bryn skole med dobbel flerbrukshall ved siden av klubbhuset. Utbyggingen av parken samordnes med skolen.",
+            state: "done",
+          },
+          {
+            when: "Mai 2026",
+            title: "Masterplanen er klar",
+            text: "På oppdrag fra klubben la Velosolutions frem masterplanen for Bærum Sykkelpark, med nye tegninger for alle de sykkelrelaterte delprosjektene.",
+            state: "done",
+            href: "#masterplanen",
+            linkLabel: "Les om masterplanen",
+          },
+          {
+            when: "Desember 2026",
+            title: "Med i anleggsplanen, og nye støttespillere",
+            text: "Terrengløypene, pumptracken og tribunen er med i Bærum kommunes anleggsplan for 2027–2030. Akershus fylkeskommune støtter terrengløypene, og Peppes Kolsås er ny sponsor for drift og vedlikehold.",
+            state: "done",
+            href: "#nyheter",
+            linkLabel: "Les nyhetene",
+          },
+          {
+            when: "Februar 2027",
+            title: "Ny søknad til Sparebankstiftelsen DNB",
+            text: "Søknaden til Sparebankstiftelsen DNB nådde ikke opp denne gangen. Klubben søker på nytt før neste frist i februar.",
+            state: "planned",
+          },
+          {
+            when: "2027–2028",
+            title: "Terrengsykkelløypene",
+            text: "Først bygges hoveddelen av stinettet, med de sørlige løypene, så det tidlig blir et sammenhengende tilbud. Velosolutions arbeider med detaljprosjekteringen.",
+            state: "planned",
+            href: "#terrengloyper",
+            linkLabel: "Les om terrengløypene",
+          },
+          {
+            when: "2029",
+            title: "UCI-pumptrack",
+            text: "En pumptrack etter standarden til det internasjonale sykkelforbundet, for alle og for konkurranser på alle nivåer.",
+            state: "planned",
+            href: "#pumptrack",
+            linkLabel: "Les om pumptracken",
+          },
+          {
+            when: "Ikke satt",
+            title: "Sosialområde med tribune",
+            text: "Tribunen er med i anleggsplanen, men har foreløpig ikke fått et år.",
+            state: "planned",
+            href: "#tribune",
+            linkLabel: "Les om tribunen",
+          },
+          {
+            when: "Etter 2030",
+            title: "Resten av parken",
+            text: "De andre delprosjektene ligger i den langsiktige anleggsplanen. Klubben arbeider for å få dem frem i køen, og må finansiere freestyleparken, ferdighetsparken og trafikkbyen på andre måter, for eksempel med sponsorer.",
+            state: "planned",
+            href: "#delprosjektene",
+            linkLabel: "Se alle delprosjektene",
+          },
+        ],
+      },
+      {
         id: "delprosjektene",
         eyebrow: "Delprosjektene",
         title: "Hva skal bygges?",
@@ -537,26 +615,49 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
         id: "stottespillere",
         eyebrow: "Støttespillere",
         title: "De som står bak parken",
+        // Each backer's logo beside what it backs (Jakob, 21 December 2026).
+        backers: [
+          {
+            title: "Sponsor",
+            items: [
+              {
+                sponsor: PARK_BACKERS.peppes,
+                text: "midler øremerket drift og vedlikehold av sykkelparken. Medlemmer i BOC får 20 % rabatt når de henter pizza hos Peppes Kolsås.",
+              },
+            ],
+          },
+          {
+            title: "Offentlig støtte",
+            items: [
+              { sponsor: PARK_BACKERS.baerum, text: "terrengsykkelløypene og pumptracken i anleggsplanen." },
+              { sponsor: PARK_BACKERS.akershus, text: "terrengsykkelløypene." },
+            ],
+          },
+          {
+            title: "Stiftelser og fond",
+            items: [
+              {
+                sponsor: PARK_BACKERS.dnb,
+                text: "terrengsykkelløypene, utlånssykler og tilhenger til terrenggruppa, tidtakersystemet på BMX-banen, og mulighetsstudien for klubbhuset sammen med Norges idrettsforbund.",
+              },
+              { sponsor: PARK_BACKERS.sb1, text: "landingspute for hopptrening." },
+            ],
+          },
+          {
+            title: "Bidrag til BMX-banen",
+            items: [
+              { sponsor: PARK_BACKERS.franzefoss, text: "masser til nytt toppdekke." },
+              { sponsor: PARK_BACKERS.alf, text: "transport." },
+            ],
+          },
+        ],
         blocks: [
-          p("Sykkelparken blir til med støtte fra disse. Takk!"),
-          h("Sponsor"),
-          ul("Peppes Kolsås: midler øremerket drift og vedlikehold av sykkelparken. Medlemmer i BOC får 20 % rabatt når de henter pizza hos Peppes Kolsås."),
-          h("Offentlig støtte"),
-          ul("Bærum kommune: terrengsykkelløypene og pumptracken i anleggsplanen.", "Akershus fylkeskommune: terrengsykkelløypene."),
-          h("Stiftelser og fond"),
-          ul(
-            "Sparebankstiftelsen DNB: terrengsykkelløypene, utlånssykler og tilhenger til terrenggruppa, tidtakersystemet på BMX-banen, og mulighetsstudien for klubbhuset sammen med Norges idrettsforbund.",
-            "Sparebank 1 Østlandet: landingspute for hopptrening.",
-          ),
-          h("Bidrag til BMX-banen"),
-          ul("Franzefoss: masser til nytt toppdekke.", "Alf Johansen AS: transport."),
           p(
-            "Vil du eller bedriften din stå bak parken, eller et bestemt delprosjekt? Det er også mulig å kjøpe reklameplass på gjerdene over første og tredje sving på BMX-banen. Skriv til ",
+            "Takk til alle som står bak parken! Vil du eller bedriften din også stå bak parken, eller et bestemt delprosjekt? Det er også mulig å kjøpe reklameplass på gjerdene over første og tredje sving på BMX-banen. Skriv til ",
             a("post@baerumock.no", "mailto:post@baerumock.no?subject=St%C3%B8tte%20til%20B%C3%A6rum%20Sykkelpark"),
             ".",
           ),
         ],
-        sponsors: Object.values(PARK_BACKERS),
       },
       {
         id: "hjelp",

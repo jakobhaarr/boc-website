@@ -64,6 +64,19 @@ export interface Sponsor {
   url?: string;
 }
 
+/** A step in a project's course (InfoSection.timeline): done, or planned. Only dates the club has given; no amounts. */
+export interface TimelineItem {
+  /** When, as the club says it: «Mai 2026», «2027–2028», «Etter 2030». */
+  when: string;
+  title: string;
+  /** What the step is, shown when it is opened. */
+  text: string;
+  state: "done" | "planned";
+  /** Where the page tells more, e.g. «#terrengloyper». */
+  href?: string;
+  linkLabel?: string;
+}
+
 /** A heading and article blocks (paragraphs, subheadings, lists), for Club.pages and OrgNode.sections. */
 export interface InfoSection {
   /** Anchor on the page; set it to link straight to the section. */
@@ -73,6 +86,13 @@ export interface InfoSection {
   blocks: Block[];
   /** Who backs what the section is about, as a row of logos linked to their sites, after the blocks. */
   sponsors?: Sponsor[];
+  /**
+   * The backers of the whole thing, in groups (Sponsor, Offentlig støtte), shown as one card each with its logo, the group's
+   * title and what it backs: before the blocks, which then close the section (Bærum Sykkelpark's «De som står bak parken»).
+   */
+  backers?: { title: string; items: { sponsor: Sponsor; text: string }[] }[];
+  /** The project's whole course, done and planned, after the blocks; «Nå» stands between the two. */
+  timeline?: TimelineItem[];
 }
 
 /** See Club.bylaws. */
