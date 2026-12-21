@@ -48,6 +48,33 @@ export function SponsorRow({ sponsors, className }: { sponsors: Sponsor[]; class
   );
 }
 
+/**
+ * Backers in groups, each with its logo beside what it backs (InfoSection.backers). From sm the logos stand in a column of their
+ * own, so the texts start on one line; on a phone the logo is above its text. A backer without a logo keeps the column empty;
+ * its name starts the text in every row anyway.
+ */
+export function BackerList({ groups, className }: { groups: { title: string; items: { sponsor: Sponsor; text: string }[] }[]; className?: string }) {
+  return (
+    <div className={cn("max-w-[68ch] space-y-8", className)}>
+      {groups.map((g) => (
+        <div key={g.title}>
+          <h3 className="t-h3 text-ink">{g.title}</h3>
+          <ul className="mt-2 divide-y divide-line">
+            {g.items.map(({ sponsor, text }) => (
+              <li key={sponsor.name} className="flex flex-col gap-3 py-4 sm:grid sm:grid-cols-[10rem_minmax(0,1fr)] sm:items-center sm:gap-x-8">
+                <div className="min-h-0">{hasSponsorLogo(sponsor.name) && <Backer sponsor={sponsor} inverse={false} />}</div>
+                <p className="t-body text-ink-2">
+                  <span className="font-medium text-ink">{sponsor.name}</span>: {text}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** A heading with the logos under it, each centred in a box of the same height so the logos stand on one line. */
 function Group({ title, sponsors, inverse, large, className }: { title: string; sponsors: Sponsor[]; inverse: boolean; large?: boolean; className?: string }) {
   return (
