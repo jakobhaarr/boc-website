@@ -73,7 +73,7 @@ import estenOversjoenPhoto from "@/components/assets/esten-oversjoen.png";
 import steinArneLiePhoto from "@/components/assets/stein-arne-lie.jpg";
 import christianPhoto from "@/components/assets/Christian-udø-Adriaenssens.png";
 import { m, para, text } from "@/lib/rich-text";
-import type { Activity, Article, Block, Club, Inline, Db, LevelId, OrgNode, Person, Photo, Race, RecommendedRoute, TrainingSeries, User, Venue } from "@/lib/types";
+import type { Activity, Article, Block, Club, Inline, Db, LevelId, OrgNode, Person, Photo, Race, RecommendedRoute, Sponsor, TrainingSeries, User, Venue } from "@/lib/types";
 import type { SeedCtx } from "./context";
 import { themeSeed } from "./org";
 
@@ -100,6 +100,22 @@ const p = (...content: (string | Inline)[]): Block => para(content.map((c) => (t
 const h = (value: string): Block => ({ type: "heading", text: value });
 const ul = (...items: (string | Inline[])[]): Block => ({ type: "list", items: items.map((i) => (typeof i === "string" ? [text(i)] : i)) });
 const ol = (...items: (string | Inline[])[]): Block => ({ ...(ul(...items) as Extract<Block, { type: "list" }>), ordered: true });
+
+/* Bærum Sykkelpark's backers, shown as logos on the park page (InfoSection.sponsors), each linked to its own site as Christian asked
+   (21 December 2026). Logos are in sponsor-logos.tsx; Sparebankstiftelsen DNB and Sparebank 1 Østlandet have none yet and are
+   left out of the rows (they stay in the text). Alf Johansen AS: alfjohansen.no forwards to alfj.no. */
+/** The masterplan for Bærum Sykkelpark by Velosolutions (May 2026), shared from the club's OneDrive. */
+const MASTERPLAN_URL = "https://1drv.ms/b/c/17192c71f79c31f4/IQAwayujk_g1QqsfUwFLGlqEAbDJ5Vmb9P4GaTMRHD7PKeg?e=fKlwoO";
+
+const PARK_BACKERS = {
+  peppes: { name: "Peppes Kolsås", kind: "Sponsor", url: "https://www.peppes.no/?utm_source=baerumock.no" },
+  baerum: { name: "Bærum kommune", kind: "Offentlig støtte", url: "https://www.baerum.kommune.no/" },
+  akershus: { name: "Akershus fylkeskommune", kind: "Offentlig støtte", url: "https://www.afk.no/" },
+  dnb: { name: "Sparebankstiftelsen DNB", kind: "Stiftelse", url: "https://sparebankstiftelsen.no/" },
+  sb1: { name: "Sparebank 1 Østlandet", kind: "Stiftelse", url: "https://www.sparebank1.no/nb/ostlandet/" },
+  franzefoss: { name: "Franzefoss", kind: "Bidrag til BMX-banen", url: "https://www.franzefoss.no/?utm_source=baerumock.no" },
+  alf: { name: "Alf Johansen AS", kind: "Bidrag til BMX-banen", url: "https://alfj.no/" },
+} satisfies Record<string, Sponsor>;
 
 const CLUB_PAGES: NonNullable<Club["pages"]> = [
   {
@@ -253,6 +269,12 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
     lead: "Ved Bryn skole bygger BOC ut Bærum Sykkelpark til et moderne, inkluderende og bærekraftig sykkelanlegg for hele Bærum. Her er masterplanen for parken, delprosjektene, de som står bak, og hvor langt arbeidet har kommet.",
     teaser: "Masterplanen, delprosjektene og status for utviklingen av Bærum Sykkelpark, med nyheter om finansiering og støttespillere.",
     newsFirst: true,
+    hero: {
+      photoId: "b-ph-sykkelpark-pumptrack",
+      credit: "Illustrasjon: Velosolutions",
+      primary: { label: "Se delprosjektene", href: "#delprosjektene" },
+      secondary: { label: "Slik kan du hjelpe", href: "/klubben/sykkelparken" },
+    },
     sections: [
       {
         id: "om-parken",
@@ -307,8 +329,11 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
         eyebrow: "Masterplanen",
         title: "En plan for hele parken",
         blocks: [
+          // Wording and the link from Christian, 21 December 2026. The PDF is 128 MB, so it is linked on OneDrive, not served from the site.
           p(
-            "Velosolutions la i mai 2026 frem en masterplan for Bærum Sykkelpark. Den er rammen for utviklingen de neste årene: et balansert nett av stier, pumptrack og andre sykkelaktiviteter, utformet som en helhet og tilpasset nærmiljøet rundt Bryn skole.",
+            "På oppdrag fra Bærum og Omegn Cykleklubb la Velosolutions i mai 2026 frem en masterplan for Bærum Sykkelpark. Den er rammen for utviklingen de neste årene: et balansert nett av stier, pumptrack og andre sykkelaktiviteter, utformet som en helhet og tilpasset nærmiljøet rundt Bryn skole. ",
+            a("Les hele masterplanen (PDF, 128 MB)", MASTERPLAN_URL),
+            ".",
           ),
           h("Utviklingsmålene"),
           ul(
@@ -367,6 +392,7 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
           ),
           p("Støttes av Bærum kommune, Akershus fylkeskommune og Sparebankstiftelsen DNB."),
         ],
+        sponsors: [PARK_BACKERS.baerum, PARK_BACKERS.akershus, PARK_BACKERS.dnb],
       },
       {
         id: "pumptrack",
@@ -380,9 +406,11 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
             "Den nye pumptracken følger standarden til UCI, det internasjonale sykkelforbundet, og blir et konkurranseanlegg for lokale, regionale og nasjonale løp. Den dekker rundt 2 070 kvadratmeter, hovedbanen er 253 meter lang, og opptil 50 kan bruke den samtidig. I tillegg kommer en asfaltert hopplinje for viderekomne, en buet wallride og en slide box for BMX, skateboard og sparkesykkel.",
           ),
           p("Banen kan få tidtaking i VORLD-appen fra Velosolutions, som gjør mobilen til tidtaker så du kan følge din egen fremgang og sammenligne deg med andre."),
+          { type: "photo", photoId: "b-ph-sykkelpark-vorld" },
           p("Pumptracken er med i Bærum kommunes anleggsplan for 2029."),
           p("Støttes av Bærum kommune."),
         ],
+        sponsors: [PARK_BACKERS.baerum],
       },
       {
         id: "barnas-freestylepark",
@@ -392,6 +420,7 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
           p(
             "Et område på rundt 1 060 kvadratmeter der barn og nybegynnere kan øve på balanse, teknikk og kontroll, med elementer i tre og metall på grus og jord. Det er tre nivåer: små tabletop-hopp i grus, litt større hopp i tre, og to mellomstore hopp i trekonstruksjon.",
           ),
+          { type: "photo", photoId: "b-ph-sykkelpark-barnas-freestyle" },
           p(
             "En wallride på slutten av hopplinjene styrer flyten trygt. Opphøyde plattformer gir foreldre og tilskuere god oversikt, og parken er koblet til gangveiene, BMX-banen og innkjøringen.",
           ),
@@ -405,6 +434,7 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
           p(
             "Neste steg etter barnas freestylepark, for viderekomne og erfarne ryttere, på rundt 1 350 kvadratmeter. Et slikt tilbud finnes ikke i Bærum eller i nærheten i dag. Fordi arealet er begrenset, er det lagt vekt på kvalitet og allsidighet fremfor lange hopplinjer.",
           ),
+          { type: "photo", photoId: "b-ph-sykkelpark-freestyle" },
           ul(
             "En treningssone med luftpute: en rampe i tre gir jevn fart inn mot tre hopp i ulike størrelser, med landing på luftputa.",
             "En progresjonssone med de samme hoppene, men med landing på grus, så rytterne kan ta ferdighetene med seg ut.",
@@ -422,6 +452,7 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
           p(
             "Ferdighetsparken er et trygt sted å lære teknikk før du går videre til større stier: dropp, doseringer, steinpartier, smale elementer og wallrides, slik du møter dem i terrenget. Den passer for familier, nybegynnere, kurs og skoler, og leder rett inn i løypenettet.",
           ),
+          { type: "photo", photoId: "b-ph-sykkelpark-ferdighetspark" },
           p(
             "Barnas trafikkby, på rundt 560 kvadratmeter, lærer barn å sykle i trafikken, med kryss, gangfelt, trafikklys og rundkjøringer. Organisasjoner for sykling i Bærum har ønsket seg en slik park, og den kan brukes av skoler, barnehager, SFO og klubben.",
           ),
@@ -440,6 +471,7 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
             "Et start- og målområde for landeveisritt, når den nye veien, kiss and ride og parkeringen for skolen og flerbrukshallen er på plass.",
           ),
           p("Under tribunen kan det stå en container til utstyr. Sosialområdet med tribune er med i Bærum kommunes anleggsplan, foreløpig uten år."),
+          { type: "photo", photoId: "b-ph-sykkelpark-tribune" },
         ],
       },
       {
@@ -453,6 +485,8 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
           p(
             "Et nytt klubbhus kan også bli en del av tilbudet til alle i parken, for eksempel med en garasje for utlån av BMX-, dirt- og terrengsykler. Oppvekst Prosjekt har tegnet to utkast: å pusse opp og bygge på dagens hus, eller å rive det og bygge nytt på samme tomt.",
           ),
+          { type: "photo", photoId: "b-ph-sykkelpark-klubbhus-ombygging" },
+          { type: "photo", photoId: "b-ph-sykkelpark-klubbhus-nybygg" },
           p("Mulighetsstudien for klubbhuset ble støttet av Sparebankstiftelsen DNB og Norges idrettsforbund gjennom prosjektet «FUTT, fra klubbhus til aktivitetshus»."),
         ],
       },
@@ -506,7 +540,7 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
         blocks: [
           p("Sykkelparken blir til med støtte fra disse. Takk!"),
           h("Sponsor"),
-          ul("Peppes Kolsås: midler øremerket drift og vedlikehold av sykkelparken. Avtalen gir BOC og medlemmene rabatt hos Peppes Kolsås."),
+          ul("Peppes Kolsås: midler øremerket drift og vedlikehold av sykkelparken. Medlemmer i BOC får 20 % rabatt når de henter pizza hos Peppes Kolsås."),
           h("Offentlig støtte"),
           ul("Bærum kommune: terrengsykkelløypene og pumptracken i anleggsplanen.", "Akershus fylkeskommune: terrengsykkelløypene."),
           h("Stiftelser og fond"),
@@ -522,6 +556,7 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
             ".",
           ),
         ],
+        sponsors: Object.values(PARK_BACKERS),
       },
       {
         id: "hjelp",
@@ -3707,6 +3742,136 @@ const photos = (): Photo[] => [
     redactions: [],
     source: { provider: "upload" },
   },
+  /* Bærum Sykkelpark, drawings from the masterplan (May 2026). Christian: the club may use Velosolutions' illustrations as long as
+     they are credited (21 December 2026). The two clubhouse drafts are Oppvekst Prosjekt's, as the masterplan credits them. No people. */
+  {
+    id: "b-ph-sykkelpark-pumptrack",
+    src: "/sykkelpark/pumptrack.webp",
+    width: 1600,
+    height: 931,
+    focal: { x: 50, y: 50 },
+    tone: "#65633d",
+    alt: "Tegning av den nye pumptracken: en svart asfaltbane med kuler og doserte svinger i røde kanter, med gress og små stier mellom sløyfene",
+    caption: [text("Slik kan den nye pumptracken bli. Illustrasjon: Velosolutions")],
+    credit: "Velosolutions",
+    nodeId: "b-boc",
+    people: [],
+    noPeople: true,
+    redactions: [],
+    source: { provider: "upload" },
+  },
+  {
+    id: "b-ph-sykkelpark-vorld",
+    src: "/sykkelpark/vorld-app.webp",
+    width: 1474,
+    height: 664,
+    focal: { x: 50, y: 50 },
+    tone: "#959092",
+    alt: "Fem mobilskjermer med VORLD-appen: rundetid, resultatliste og kart",
+    caption: [text("VORLD-appen gir tidtaking på pumptracken. Illustrasjon: Velosolutions")],
+    credit: "Velosolutions",
+    nodeId: "b-boc",
+    people: [],
+    noPeople: true,
+    redactions: [],
+    source: { provider: "upload" },
+  },
+  {
+    id: "b-ph-sykkelpark-barnas-freestyle",
+    src: "/sykkelpark/barnas-freestylepark.webp",
+    width: 1600,
+    height: 761,
+    focal: { x: 50, y: 50 },
+    tone: "#867e5a",
+    alt: "Tegning av barnas freestylepark: små hopp i grus og tre ved siden av en parkeringsplass",
+    caption: [text("Barnas freestylepark. Illustrasjon: Velosolutions")],
+    credit: "Velosolutions",
+    nodeId: "b-boc",
+    people: [],
+    noPeople: true,
+    redactions: [],
+    source: { provider: "upload" },
+  },
+  {
+    id: "b-ph-sykkelpark-freestyle",
+    src: "/sykkelpark/freestylepark.webp",
+    width: 973,
+    height: 548,
+    focal: { x: 50, y: 50 },
+    tone: "#857a5c",
+    alt: "Tegning av freestyleparken: en høy startrampe i tre, hopp i tre og en luftpute å lande på",
+    caption: [text("Freestyleparken, med luftpute for trening på nye triks. Illustrasjon: Velosolutions")],
+    credit: "Velosolutions",
+    nodeId: "b-boc",
+    people: [],
+    noPeople: true,
+    redactions: [],
+    source: { provider: "upload" },
+  },
+  {
+    id: "b-ph-sykkelpark-ferdighetspark",
+    src: "/sykkelpark/ferdighetspark.webp",
+    width: 1600,
+    height: 1024,
+    focal: { x: 50, y: 50 },
+    tone: "#616054",
+    alt: "Tegning av ferdighetsparken og barnas trafikkby: asfalterte veier med fotgjengerfelt, elementer i tre og pumptrack i bakgrunnen",
+    caption: [text("Ferdighetsparken og barnas trafikkby. Illustrasjon: Velosolutions")],
+    credit: "Velosolutions",
+    nodeId: "b-boc",
+    people: [],
+    noPeople: true,
+    redactions: [],
+    source: { provider: "upload" },
+  },
+  {
+    id: "b-ph-sykkelpark-tribune",
+    src: "/sykkelpark/tribune.webp",
+    width: 1600,
+    height: 801,
+    focal: { x: 50, y: 50 },
+    tone: "#656c5c",
+    alt: "Tegning av en tribune i tre med blå seter og piknikbord foran",
+    caption: [text("Prinsippskisse av tribunen med sosialt område. Illustrasjon: Velosolutions")],
+    credit: "Velosolutions",
+    nodeId: "b-boc",
+    people: [],
+    noPeople: true,
+    redactions: [],
+    source: { provider: "upload" },
+  },
+  {
+    id: "b-ph-sykkelpark-klubbhus-ombygging",
+    src: "/sykkelpark/klubbhus-ombygging.webp",
+    width: 983,
+    height: 573,
+    focal: { x: 50, y: 50 },
+    tone: "#6a6e60",
+    alt: "Tegning av dagens hvite klubbhus, pusset opp og bygget på, med pumptrack foran",
+    caption: [text("Utkast 1: dagens klubbhus beholdes og bygges på. Visualisering: Oppvekst Prosjekt")],
+    credit: "Oppvekst Prosjekt",
+    nodeId: "b-boc",
+    people: [],
+    noPeople: true,
+    redactions: [],
+    source: { provider: "upload" },
+  },
+  {
+    id: "b-ph-sykkelpark-klubbhus-nybygg",
+    src: "/sykkelpark/klubbhus-nybygg.webp",
+    width: 1537,
+    height: 766,
+    focal: { x: 50, y: 50 },
+    tone: "#747565",
+    alt: "Tegning av et nytt, svart klubbhus i én etasje med store vinduer, med pumptrack foran",
+    caption: [text("Utkast 2: nytt klubbhus på samme tomt. Visualisering: Oppvekst Prosjekt")],
+    credit: "Oppvekst Prosjekt",
+    nodeId: "b-boc",
+    people: [],
+    noPeople: true,
+    redactions: [],
+    source: { provider: "upload" },
+  },
   /* Genus Open, the pictures from the race (uploaded by Jakob, October 2026). Everyone in them has agreed through the sign-up for the race. Those the file name or the club named are tagged; Jakob Jølstad took them. */
   {
     id: "b-ph-genus-open-hans-raavand",
@@ -5132,11 +5297,16 @@ const NEWS: NewsInput[] = [
     slug: "peppes-kolsas-ny-sponsor-for-sykkelparken",
     nodeId: "b-boc",
     title: "Peppes Kolsås blir sponsor for Bærum Sykkelpark",
-    lead: "Peppes Kolsås støtter drift og vedlikehold av Bærum Sykkelpark, og BOC-medlemmer får rabatt i restauranten.",
+    lead: "Peppes Kolsås støtter drift og vedlikehold av Bærum Sykkelpark, og BOC-medlemmer får 20 % rabatt når de henter pizza på Kolsås.",
     body: [],
     blocks: [
       p("Peppes Kolsås har inngått en sponsoravtale med BOC. Midlene er øremerket drift og vedlikehold av Bærum Sykkelpark."),
-      p("Avtalen gir også BOC og medlemmene våre rabattert pris hos Peppes Kolsås. Tusen takk til Peppes Kolsås for at dere vil være med og bygge sykkelmiljøet i Bærum!"),
+      // The member benefit is point 3.4 of the agreement, as Christian sent it on 21 December 2026.
+      h("Rabatt for medlemmer"),
+      p(
+        "Som medlem i BOC får du 20 % rabatt når du henter pizza hos Peppes Pizza Kolsås. Vis frem gyldig medlemskap når du henter. Rabatten gjelder for opptil 3 store pizzaer per bestilling.",
+      ),
+      p("Tusen takk til Peppes Kolsås for at dere vil være med og bygge sykkelmiljøet i Bærum!"),
       p("Vil du eller bedriften din også støtte parken? Se ", a("de som står bak sykkelparken", "/klubben/baerum-sykkelpark#stottespillere"), "."),
     ],
     author: "bu-jakob",
