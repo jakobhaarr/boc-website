@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Blocks } from "@/components/public/blocks";
+import { SponsorRow } from "@/components/public/sponsors";
 import { StipendCertificate } from "@/components/public/stipend-certificate";
 import { SplitSection } from "@/components/public/node/shared";
 import { ExternalButton } from "@/components/ui/button";
@@ -80,6 +81,7 @@ export default async function InfoPageRoute({ params }: Props) {
       {page.sections.map((s) => (
         <SplitSection key={s.title} id={s.id ?? slugify(s.title)} eyebrow={s.eyebrow} title={s.title}>
           <Blocks blocks={s.blocks} photos={photos} />
+          {s.sponsors && <SponsorRow sponsors={s.sponsors} className="mt-6" />}
         </SplitSection>
       ))}
       {!page.newsFirst && news}

@@ -1,6 +1,6 @@
 import { cn } from "@/lib/cn";
 import type { Sponsor } from "@/lib/types";
-import { SponsorLogo } from "./sponsor-logos";
+import { SponsorLogo, hasSponsorLogo } from "./sponsor-logos";
 
 /**
  * The club's backers in two groups, standing still and on one row: hovedsponsorer (`tier: "main"`) with slightly larger logos
@@ -26,6 +26,25 @@ export function Sponsors({ sponsors, tone = "default", className }: { sponsors: 
         <Group title="Samarbeidspartnere" sponsors={partners} inverse={inverse} className={cn(main.length > 0 && cn("border-t pt-8 lg:border-t-0 lg:border-l lg:pt-0 lg:pl-16", rule))} />
       )}
     </div>
+  );
+}
+
+/**
+ * The backers of one thing on a page (Bærum Sykkelpark and each of its parts, InfoSection.sponsors): one row of logos
+ * without a heading, each linked to the backer's own site, in the same boxes as the club's strip.
+ */
+export function SponsorRow({ sponsors, className }: { sponsors: Sponsor[]; className?: string }) {
+  // A backer without a logo is left out of the row: its name is already in the section's text, and the drawn fallback would cut a long name.
+  const shown = sponsors.filter((s) => hasSponsorLogo(s.name));
+  if (!shown.length) return null;
+  return (
+    <ul className={cn("flex flex-wrap items-center gap-x-10 gap-y-4", className)}>
+      {shown.map((s) => (
+        <li key={s.name}>
+          <Backer sponsor={s} inverse={false} />
+        </li>
+      ))}
+    </ul>
   );
 }
 

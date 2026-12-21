@@ -73,7 +73,7 @@ import estenOversjoenPhoto from "@/components/assets/esten-oversjoen.png";
 import steinArneLiePhoto from "@/components/assets/stein-arne-lie.jpg";
 import christianPhoto from "@/components/assets/Christian-udø-Adriaenssens.png";
 import { m, para, text } from "@/lib/rich-text";
-import type { Activity, Article, Block, Club, Inline, Db, LevelId, OrgNode, Person, Photo, Race, RecommendedRoute, TrainingSeries, User, Venue } from "@/lib/types";
+import type { Activity, Article, Block, Club, Inline, Db, LevelId, OrgNode, Person, Photo, Race, RecommendedRoute, Sponsor, TrainingSeries, User, Venue } from "@/lib/types";
 import type { SeedCtx } from "./context";
 import { themeSeed } from "./org";
 
@@ -100,6 +100,19 @@ const p = (...content: (string | Inline)[]): Block => para(content.map((c) => (t
 const h = (value: string): Block => ({ type: "heading", text: value });
 const ul = (...items: (string | Inline[])[]): Block => ({ type: "list", items: items.map((i) => (typeof i === "string" ? [text(i)] : i)) });
 const ol = (...items: (string | Inline[])[]): Block => ({ ...(ul(...items) as Extract<Block, { type: "list" }>), ordered: true });
+
+/* Bærum Sykkelpark's backers, shown as logos on the park page (InfoSection.sponsors), each linked to its own site as Christian asked
+   (21 December 2026). Logos are in sponsor-logos.tsx; Sparebankstiftelsen DNB and Sparebank 1 Østlandet have none yet and are
+   left out of the rows (they stay in the text). Alf Johansen AS: alfjohansen.no forwards to alfj.no. */
+const PARK_BACKERS = {
+  peppes: { name: "Peppes Kolsås", kind: "Sponsor", url: "https://www.peppes.no/?utm_source=baerumock.no" },
+  baerum: { name: "Bærum kommune", kind: "Offentlig støtte", url: "https://www.baerum.kommune.no/" },
+  akershus: { name: "Akershus fylkeskommune", kind: "Offentlig støtte", url: "https://www.afk.no/" },
+  dnb: { name: "Sparebankstiftelsen DNB", kind: "Stiftelse", url: "https://sparebankstiftelsen.no/" },
+  sb1: { name: "Sparebank 1 Østlandet", kind: "Stiftelse", url: "https://www.sparebank1.no/nb/ostlandet/" },
+  franzefoss: { name: "Franzefoss", kind: "Bidrag til BMX-banen", url: "https://www.franzefoss.no/?utm_source=baerumock.no" },
+  alf: { name: "Alf Johansen AS", kind: "Bidrag til BMX-banen", url: "https://alfj.no/" },
+} satisfies Record<string, Sponsor>;
 
 const CLUB_PAGES: NonNullable<Club["pages"]> = [
   {
@@ -367,6 +380,7 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
           ),
           p("Støttes av Bærum kommune, Akershus fylkeskommune og Sparebankstiftelsen DNB."),
         ],
+        sponsors: [PARK_BACKERS.baerum, PARK_BACKERS.akershus, PARK_BACKERS.dnb],
       },
       {
         id: "pumptrack",
@@ -383,6 +397,7 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
           p("Pumptracken er med i Bærum kommunes anleggsplan for 2029."),
           p("Støttes av Bærum kommune."),
         ],
+        sponsors: [PARK_BACKERS.baerum],
       },
       {
         id: "barnas-freestylepark",
@@ -522,6 +537,7 @@ const CLUB_PAGES: NonNullable<Club["pages"]> = [
             ".",
           ),
         ],
+        sponsors: Object.values(PARK_BACKERS),
       },
       {
         id: "hjelp",

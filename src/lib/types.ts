@@ -71,6 +71,8 @@ export interface InfoSection {
   eyebrow?: string;
   title: string;
   blocks: Block[];
+  /** Who backs what the section is about, as a row of logos linked to their sites, after the blocks. */
+  sponsors?: Sponsor[];
 }
 
 /** See Club.bylaws. */

@@ -1,8 +1,13 @@
 import type { StaticImageData } from "next/image";
 import type { ReactNode } from "react";
+import akershusLogo from "@/components/assets/akershus-fylkeskommune.png";
+import alfJohansenLogo from "@/components/assets/alf-johansen.png";
 import antonSportLogo from "@/components/assets/anton-sport-white.png";
+import baerumKommuneLogo from "@/components/assets/baerum-kommune.png";
+import franzefossLogo from "@/components/assets/franzefoss.svg";
 import genusLogo from "@/components/assets/genus-new.png";
 import kalasLogo from "@/components/assets/kalas-logo.png";
+import peppesLogo from "@/components/assets/peppes-kolsas.png";
 
 /**
  * Sponsor logos.
@@ -139,11 +144,19 @@ const LOGO_FILES: Record<string, StaticImageData> = {
   Genus: genusLogo,
   Kalas: kalasLogo,
   "Anton Sport": antonSportLogo,
+  // Bærum Sykkelpark's backers (Club.pages, InfoSection.sponsors), from the partners' own files (Christian, 21 December 2026).
+  // White parts are cut out, so the coats of arms keep their shape as masks.
+  "Peppes Kolsås": peppesLogo,
+  "Bærum kommune": baerumKommuneLogo,
+  "Akershus fylkeskommune": akershusLogo,
+  Franzefoss: franzefossLogo,
+  "Alf Johansen AS": alfJohansenLogo,
 };
 const LOGO_AREA = 3600;
 /* A logo that still looks heavier than its neighbours at the same area is drawn with a share of it: Kalas's compact, bold
    mark next to Genus's thin lettering (Jakob, November 2026). */
-const LOGO_WEIGHT: Record<string, number> = { Kalas: 0.75 };
+/* Bærum kommune's thin serif lettering needs more area to hold its own, Franzefoss's heavy block letters less (Bærum Sykkelpark, December 2026). */
+const LOGO_WEIGHT: Record<string, number> = { Kalas: 0.75, "Bærum kommune": 1.5, Franzefoss: 0.7 };
 /** A hovedsponsor's logo is drawn with this many times the area of a samarbeidspartner's. */
 const LARGE_AREA = 1.6;
 /* How far to lower a logo, as a share of its height, so that its name — not
