@@ -102,8 +102,8 @@ const ul = (...items: (string | Inline[])[]): Block => ({ type: "list", items: i
 const ol = (...items: (string | Inline[])[]): Block => ({ ...(ul(...items) as Extract<Block, { type: "list" }>), ordered: true });
 
 /* Bærum Sykkelpark's backers, shown as logos on the park page (InfoSection.sponsors), each linked to its own site as Christian asked
-   (21 December 2026). Logos are in sponsor-logos.tsx; Sparebankstiftelsen DNB has none yet and shows its name
-   only. Alf Johansen AS: alfjohansen.no forwards to alfj.no. */
+   (21 December 2026). Logos are in sponsor-logos.tsx; every backer now has one (Jakob sent
+   the last two, 21 December 2026). Alf Johansen AS: alfjohansen.no forwards to alfj.no. */
 /** The masterplan for Bærum Sykkelpark by Velosolutions (May 2026), shared from the club's OneDrive. */
 const MASTERPLAN_URL = "https://1drv.ms/b/c/17192c71f79c31f4/IQAwayujk_g1QqsfUwFLGlqEAbDJ5Vmb9P4GaTMRHD7PKeg?e=fKlwoO";
 

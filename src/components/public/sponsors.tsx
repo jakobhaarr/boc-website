@@ -49,29 +49,29 @@ export function SponsorRow({ sponsors, className }: { sponsors: Sponsor[]; class
 }
 
 /**
- * Backers in groups, each with its logo beside what it backs (InfoSection.backers). From sm the logos stand in a column of their
- * own, so the texts start on one line; on a phone the logo is above its text. A backer without a logo keeps the column empty;
- * its name starts the text in every row anyway.
+ * Backers as cards, one per backer, two to a row from sm (InfoSection.backers): the logo at the top in a box of the same
+ * height, linked to the backer's site, then what kind of backer it is (the group's title) and what it backs. A backer without
+ * a logo has its name in the logo's place. One card shape for all, so logos of very different shapes still line up. The first
+ * group (the sponsor) takes the whole width, ahead of the rest.
  */
 export function BackerList({ groups, className }: { groups: { title: string; items: { sponsor: Sponsor; text: string }[] }[]; className?: string }) {
+  const cards = groups.flatMap((g, gi) => g.items.map((item) => ({ ...item, kind: g.title, lead: gi === 0 })));
   return (
-    <div className={cn("max-w-[68ch] space-y-8", className)}>
-      {groups.map((g) => (
-        <div key={g.title}>
-          <h3 className="t-h3 text-ink">{g.title}</h3>
-          <ul className="mt-2 divide-y divide-line">
-            {g.items.map(({ sponsor, text }) => (
-              <li key={sponsor.name} className="flex flex-col gap-3 py-4 sm:grid sm:grid-cols-[10rem_minmax(0,1fr)] sm:items-center sm:gap-x-8">
-                <div className="min-h-0">{hasSponsorLogo(sponsor.name) && <Backer sponsor={sponsor} inverse={false} />}</div>
-                <p className="t-body text-ink-2">
-                  <span className="font-medium text-ink">{sponsor.name}</span>: {text}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
-    </div>
+    <ul className={cn("grid max-w-[68ch] gap-4 sm:grid-cols-2", className)}>
+      {cards.map(({ sponsor, text, kind, lead }) => {
+        const logo = hasSponsorLogo(sponsor.name);
+        return (
+          <li key={sponsor.name} className={cn("flex flex-col rounded-xl bg-sunken p-6 ring-1 ring-line", lead && "sm:col-span-2")}>
+            <div className="flex h-14 items-center">
+              {logo ? <Backer sponsor={sponsor} inverse={false} /> : <span className="t-h3 text-ink-2">{sponsor.name}</span>}
+            </div>
+            <p className="mt-5 t-eyebrow">{kind}</p>
+            {logo && <p className="mt-2 font-medium text-ink">{sponsor.name}</p>}
+            <p className="mt-1 t-body text-ink-2">{text.charAt(0).toUpperCase() + text.slice(1)}</p>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
