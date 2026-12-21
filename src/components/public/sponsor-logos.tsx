@@ -8,6 +8,7 @@ import franzefossLogo from "@/components/assets/franzefoss.svg";
 import genusLogo from "@/components/assets/genus-new.png";
 import kalasLogo from "@/components/assets/kalas-logo.png";
 import peppesLogo from "@/components/assets/peppes-kolsas.png";
+import sparebank1OstlandetLogo from "@/components/assets/sparebank1-ostlandet.png";
 
 /**
  * Sponsor logos.
@@ -151,6 +152,7 @@ const LOGO_FILES: Record<string, StaticImageData> = {
   "Akershus fylkeskommune": akershusLogo,
   Franzefoss: franzefossLogo,
   "Alf Johansen AS": alfJohansenLogo,
+  "Sparebank 1 Østlandet": sparebank1OstlandetLogo,
 };
 const LOGO_AREA = 3600;
 /* A logo that still looks heavier than its neighbours at the same area is drawn with a share of it: Kalas's compact, bold
