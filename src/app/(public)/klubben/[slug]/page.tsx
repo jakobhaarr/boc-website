@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Blocks } from "@/components/public/blocks";
+import { NodeHero } from "@/components/public/node/hero";
 import { SponsorRow } from "@/components/public/sponsors";
 import { StipendCertificate } from "@/components/public/stipend-certificate";
 import { SplitSection } from "@/components/public/node/shared";
@@ -47,36 +48,58 @@ export default async function InfoPageRoute({ params }: Props) {
     </SplitSection>
   );
 
+  const breadcrumb = [{ label: club.name, href: "/" }, { label: "Om klubben", href: "/om-klubben" }, { label: page.navLabel }];
+  const heroPhoto = page.hero && photos.find((p) => p.id === page.hero?.photoId);
+
   return (
     <>
-      <Section className="pb-12 lg:pb-16">
-        <div className="page pt-6 lg:pt-10">
-          <Breadcrumb items={[{ label: club.name, href: "/" }, { label: "Om klubben", href: "/om-klubben" }, { label: page.navLabel }]} />
-          <div className={page.illustration ? "mt-8 grid items-center gap-x-[var(--grid-gap)] gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]" : "mt-8"}>
-            <div className="max-w-[64ch]">
-              {page.logo && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={page.logo.src}
-                  width={page.logo.width}
-                  height={page.logo.height}
-                  alt={page.logo.alt}
-                  className="mb-6 h-10 w-auto [:root[data-theme=dark]_&]:brightness-0 [:root[data-theme=dark]_&]:invert"
-                />
-              )}
-              <p className="t-eyebrow">{page.eyebrow}</p>
-              <h1 className="mt-3 t-h1">{page.title}</h1>
-              <p className="mt-5 t-body-lg text-ink-2">{page.lead}</p>
-              {page.action && (
-                <ExternalButton href={page.action.href} size="lg" brand arrow className="mt-8">
-                  {page.action.label}
-                </ExternalButton>
-              )}
+      {page.hero && heroPhoto ? (
+        <>
+          <NodeHero
+            breadcrumb={breadcrumb}
+            eyebrow={page.eyebrow}
+            title={page.title}
+            description={page.lead}
+            photo={heroPhoto}
+            primaryHref={page.hero.primary?.href}
+            primaryLabel={page.hero.primary?.label}
+            joinHref={page.hero.secondary?.href}
+            joinLabel={page.hero.secondary?.label}
+            facts={[]}
+            tall
+            photoCredit={page.hero.credit}
+          />
+        </>
+      ) : (
+        <Section className="pb-12 lg:pb-16">
+          <div className="page pt-6 lg:pt-10">
+            <Breadcrumb items={breadcrumb} />
+            <div className={page.illustration ? "mt-8 grid items-center gap-x-[var(--grid-gap)] gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]" : "mt-8"}>
+              <div className="max-w-[64ch]">
+                {page.logo && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={page.logo.src}
+                    width={page.logo.width}
+                    height={page.logo.height}
+                    alt={page.logo.alt}
+                    className="mb-6 h-10 w-auto [:root[data-theme=dark]_&]:brightness-0 [:root[data-theme=dark]_&]:invert"
+                  />
+                )}
+                <p className="t-eyebrow">{page.eyebrow}</p>
+                <h1 className="mt-3 t-h1">{page.title}</h1>
+                <p className="mt-5 t-body-lg text-ink-2">{page.lead}</p>
+                {page.action && (
+                  <ExternalButton href={page.action.href} size="lg" brand arrow className="mt-8">
+                    {page.action.label}
+                  </ExternalButton>
+                )}
+              </div>
+              {page.illustration?.kind === "stipend" && <StipendCertificate club={club.shortName} amount={page.illustration.amount} />}
             </div>
-            {page.illustration?.kind === "stipend" && <StipendCertificate club={club.shortName} amount={page.illustration.amount} />}
           </div>
-        </div>
-      </Section>
+        </Section>
+      )}
       {page.newsFirst && news}
       {page.sections.map((s) => (
         <SplitSection key={s.title} id={s.id ?? slugify(s.title)} eyebrow={s.eyebrow} title={s.title}>

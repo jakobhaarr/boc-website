@@ -121,6 +121,11 @@ export interface AnnualMeeting {
 export interface InfoPage {
   /** The body that issues what the page is about (Politiet for the certificate): its logo sits above the page's title. A file in `public`. */
   logo?: { src: string; alt: string; width: number; height: number };
+  /**
+   * A hero in place of the plain top (NodeHero, as on the group pages): the title, the lead and up to two actions on the dark
+   * part, and a picture beside it (Bærum Sykkelpark). `credit` («Illustrasjon: Velosolutions») is shown on the picture.
+   */
+  hero?: { photoId: string; credit?: string; primary?: { label: string; href: string }; secondary?: { label: string; href: string } };
   /** A drawn illustration beside the title (the sports grant's certificate). */
   illustration?: { kind: "stipend"; amount: string };
   slug: string;

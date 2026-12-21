@@ -45,6 +45,7 @@ export function NodeHero({
   tall = false,
   anchorToSlant = false,
   mobileRatio = 4 / 3,
+  photoCredit,
 }: {
   breadcrumb: { label: string; href?: string }[];
   /** The small line over the name; left out where the breadcrumb already says where the page sits (a club with one sport). */
@@ -82,6 +83,8 @@ export function NodeHero({
   anchorToSlant?: boolean;
   /** Width over height of the picture on a phone (OrgNode.heroMobileRatio). */
   mobileRatio?: number;
+  /** Who made the picture («Illustrasjon: Velosolutions»), in a small label in its lower right corner. */
+  photoCredit?: string;
   /** An animated Lagoon gradient in place of a photo, for pages that have none of their own (the ride pages). */
   lagoon?: boolean;
   /** A looping clip in the photo's place (the Mallorca page). */
@@ -225,7 +228,7 @@ export function NodeHero({
                        read (Safari reads 0, and the photo sat too high with an empty band under it); an absolutely placed frame has. The wrapper also runs 6rem in under the dark part, which hides it: a tall hero
                        slants further left at the bottom than the column's edge, and a photo starting exactly there would be cut straight, not at the angle. */
                     <Frame
-                      className={cn(overlayTitle && `lg:relative ${anchor ? "lg:ml-[var(--anchor-ml)]" : "lg:-ml-24"} ${heroH}`)}
+                      className={cn("relative", overlayTitle && `lg:relative ${anchor ? "lg:ml-[var(--anchor-ml)]" : "lg:-ml-24"} ${heroH}`)}
                       fallbackHeight={heroClamp}
                       anchored={anchor}
                     >
@@ -237,6 +240,11 @@ export function NodeHero({
                         sizes="(min-width: 1280px) 720px, 100vw"
                         className={cn("rounded-lg md:rounded-xl", overlayTitle ? "lg:absolute lg:inset-0 lg:aspect-auto lg:rounded-none" : "lg:aspect-[9/4]")}
                       />
+                      {photoCredit && (
+                        <span className="absolute right-2 bottom-2 z-[3] rounded-xs bg-black/60 px-1.5 py-0.5 text-[11px] font-medium text-white lg:right-3 lg:bottom-3">
+                          {photoCredit}
+                        </span>
+                      )}
                     </Frame>
                   )
                 )}
