@@ -51,6 +51,8 @@ export default async function InfoPageRoute({ params }: Props) {
 
   const breadcrumb = [{ label: club.name, href: "/" }, { label: "Om klubben", href: "/om-klubben" }, { label: page.navLabel }];
   const heroPhoto = page.hero && photos.find((p) => p.id === page.hero?.photoId);
+  // Every backer named in the page's sections (InfoSection.backers), once each: the logos under the hero, like the club's partners under the front page's hero.
+  const backers = [...new Map(page.sections.flatMap((s) => s.backers ?? []).flatMap((g) => g.items.map((i) => [i.sponsor.name, i.sponsor] as const))).values()];
 
   return (
     <>
@@ -70,6 +72,14 @@ export default async function InfoPageRoute({ params }: Props) {
             tall
             photoCredit={page.hero.credit}
           />
+          {backers.length > 0 && (
+            <Section>
+              <div className="page py-8 lg:py-10">
+                <h2 className="t-small font-medium text-ink">Med støtte fra</h2>
+                <SponsorRow sponsors={backers} className="mt-4 xl:justify-between xl:gap-x-4 xl:pr-3" />
+              </div>
+            </Section>
+          )}
         </>
       ) : (
         <Section className="pb-12 lg:pb-16">
